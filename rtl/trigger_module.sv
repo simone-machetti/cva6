@@ -20,7 +20,7 @@ module trigger_module
     input logic rst_ni,
     input logic [CVA6Cfg.NrCommitPorts-1:0] commit_ack_i,
     input exception_t ex_i,
-    input riscv::priv_lvl_t priv_lvl_i,
+    input riscv_pkg::priv_lvl_t priv_lvl_i,
     input logic v_i,
     input logic debug_mode_i,
     input logic mret_i,
@@ -211,9 +211,9 @@ CVA6Cfg.NrCommitPorts
   // U outside virtualization, VS or VU (vs, vu) when the hart is virtualized.
   function automatic logic mode_match(logic m, logic s, logic u, logic vs, logic vu);
     unique case (priv_lvl_i)
-      riscv::PRIV_LVL_M: return m;
-      riscv::PRIV_LVL_S: return (CVA6Cfg.RVH && v_i) ? vs : s;
-      riscv::PRIV_LVL_U: return (CVA6Cfg.RVH && v_i) ? vu : u;
+      riscv_pkg::PRIV_LVL_M: return m;
+      riscv_pkg::PRIV_LVL_S: return (CVA6Cfg.RVH && v_i) ? vs : s;
+      riscv_pkg::PRIV_LVL_U: return (CVA6Cfg.RVH && v_i) ? vu : u;
       default: return 1'b0;
     endcase
   endfunction
@@ -325,7 +325,7 @@ CVA6Cfg.NrCommitPorts
             trigger_32_tdata1_d[i].icount_type.vu
           );
           // S_MODE context match check
-          if (priv_lvl_i == riscv::PRIV_LVL_S && trigger_32_tdata1_d[i].icount_type.s && CVA6Cfg.SdtrigSupportTextra) begin
+          if (priv_lvl_i == riscv_pkg::PRIV_LVL_S && trigger_32_tdata1_d[i].icount_type.s && CVA6Cfg.SdtrigSupportTextra) begin
             if (CVA6Cfg.IS_XLEN32) begin
               scontext_match[i] = match_scontext32(
                 scontext_i[31:0],
@@ -367,10 +367,10 @@ CVA6Cfg.NrCommitPorts
                   $bits(sdtrig_commit_icount_nr_instr_d)'(trigger_32_tdata1_d[i].icount_type.count);
               unique case (trigger_32_tdata1_d[i].icount_type.action)
                 6'd0:
-                if (CVA6Cfg.SdtrigSupportedActions[0]) fire_req_Icount.action = riscv::BREAKPOINT;
+                if (CVA6Cfg.SdtrigSupportedActions[0]) fire_req_Icount.action = riscv_pkg::BREAKPOINT;
                 6'd1:
                 if (CVA6Cfg.SdtrigSupportedActions[1])
-                  fire_req_Icount.action = riscv::DEBUG_REQUEST;
+                  fire_req_Icount.action = riscv_pkg::DEBUG_REQUEST;
                 default: ;
               endcase
             end
@@ -398,7 +398,7 @@ CVA6Cfg.NrCommitPorts
             trigger_32_tdata1_d[i].mc6_type.vu
           );
           // S_MODE context match check
-          if (CVA6Cfg.SdtrigSupportTextra && priv_lvl_i == riscv::PRIV_LVL_S && trigger_32_tdata1_d[i].mc6_type.s) begin
+          if (CVA6Cfg.SdtrigSupportTextra && priv_lvl_i == riscv_pkg::PRIV_LVL_S && trigger_32_tdata1_d[i].mc6_type.s) begin
             if (CVA6Cfg.IS_XLEN32) begin
               scontext_match[i] = match_scontext32(
                 scontext_i[31:0],
@@ -458,11 +458,11 @@ CVA6Cfg.NrCommitPorts
                       fire_req_EA[n].valid = 1'b1;
 
                       if(CVA6Cfg.SdtrigSupportedActions[0] && trigger_32_tdata1_d[i].mc6_type.action == 4'd0) begin
-                        fire_req_EA[n].action = riscv::BREAKPOINT;
+                        fire_req_EA[n].action = riscv_pkg::BREAKPOINT;
                       end
                       else if (CVA6Cfg.SdtrigSupportedActions[1] && trigger_32_tdata1_d[i].mc6_type.action == 4'd1) begin
                         if (CVA6Cfg.DebugEn && !debug_mode_i) begin
-                          fire_req_EA[n].action = riscv::DEBUG_REQUEST;
+                          fire_req_EA[n].action = riscv_pkg::DEBUG_REQUEST;
                         end
                       end
                     end
@@ -471,7 +471,7 @@ CVA6Cfg.NrCommitPorts
                   // match: the action is taken by the last link.
                 end else begin
                   fire_req_EA[n].valid  = 1'b1;
-                  fire_req_EA[n].action = riscv::BREAKPOINT;
+                  fire_req_EA[n].action = riscv_pkg::BREAKPOINT;
                 end
               end
               if (priv_match[i] && CVA6Cfg.SdtrigMcontrol6ExecData && matchED) begin
@@ -483,22 +483,22 @@ CVA6Cfg.NrCommitPorts
                   if(trigger_chain_vector_d[previous_trigg_i] && !trigger_32_tdata1_d[i].mc6_type.chain || !trigger_32_tdata1_d[previous_trigg_i].mc6_type.chain && !trigger_32_tdata1_d[i].mc6_type.chain) begin
                     fire_req_ED[n].valid = 1'b1;
                     if(CVA6Cfg.SdtrigSupportedActions[0] && trigger_32_tdata1_d[i].mc6_type.action == 4'd0) begin
-                      fire_req_ED[n].action = riscv::BREAKPOINT;
+                      fire_req_ED[n].action = riscv_pkg::BREAKPOINT;
                     end
                     else if (CVA6Cfg.SdtrigSupportedActions[1] && trigger_32_tdata1_d[i].mc6_type.action == 4'd1) begin
                       if (CVA6Cfg.DebugEn && !debug_mode_i) begin
-                        fire_req_ED[n].action = riscv::DEBUG_REQUEST;
+                        fire_req_ED[n].action = riscv_pkg::DEBUG_REQUEST;
                       end
                     end
                   end
                 end else begin
                   fire_req_ED[n].valid = 1'b1;
                   if(CVA6Cfg.SdtrigSupportedActions[0] && trigger_32_tdata1_d[i].mc6_type.action == 4'd0) begin
-                    fire_req_ED[n].action = riscv::BREAKPOINT;
+                    fire_req_ED[n].action = riscv_pkg::BREAKPOINT;
                   end
                   else if (CVA6Cfg.SdtrigSupportedActions[1] && trigger_32_tdata1_d[i].mc6_type.action == 4'd1) begin
                     if (CVA6Cfg.DebugEn && !debug_mode_i) begin
-                      fire_req_ED[n].action = riscv::DEBUG_REQUEST;
+                      fire_req_ED[n].action = riscv_pkg::DEBUG_REQUEST;
                     end
                   end
                 end
@@ -536,13 +536,13 @@ CVA6Cfg.NrCommitPorts
                     4'd0:
                     if (CVA6Cfg.SdtrigSupportedActions[0] == 1'b1) begin
                       if (matchSX && CVA6Cfg.SdtrigMcontrol6Store)
-                        fire_req_SX.action = riscv::BREAKPOINT;
+                        fire_req_SX.action = riscv_pkg::BREAKPOINT;
                     end
                     4'd1:
                     if (CVA6Cfg.SdtrigSupportedActions[1] == 1'b1)
                       if (CVA6Cfg.DebugEn && !debug_mode_i) begin
                         if (matchSX && CVA6Cfg.SdtrigMcontrol6Store)
-                          fire_req_SX.action = riscv::DEBUG_REQUEST;
+                          fire_req_SX.action = riscv_pkg::DEBUG_REQUEST;
                       end
                     default: ;
                   endcase
@@ -553,13 +553,13 @@ CVA6Cfg.NrCommitPorts
                   4'd0:
                   if (CVA6Cfg.SdtrigSupportedActions[0] == 1'b1) begin
                     if (matchSX && CVA6Cfg.SdtrigMcontrol6Store)
-                      fire_req_SX.action = riscv::BREAKPOINT;
+                      fire_req_SX.action = riscv_pkg::BREAKPOINT;
                   end
                   4'd1:
                   if (CVA6Cfg.SdtrigSupportedActions[1] == 1'b1)
                     if (CVA6Cfg.DebugEn && !debug_mode_i) begin
                       if (matchSX && CVA6Cfg.SdtrigMcontrol6Store)
-                        fire_req_SX.action = riscv::DEBUG_REQUEST;
+                        fire_req_SX.action = riscv_pkg::DEBUG_REQUEST;
                     end
                   default: ;
                 endcase
@@ -587,10 +587,10 @@ CVA6Cfg.NrCommitPorts
                       unique case (trigger_32_tdata1_d[i].mc6_type.action)
                         4'd0:
                         if (CVA6Cfg.SdtrigSupportedActions[0] == 1'b1)
-                          fire_req_LD.action = riscv::BREAKPOINT;
+                          fire_req_LD.action = riscv_pkg::BREAKPOINT;
                         4'd1:
                         if (CVA6Cfg.SdtrigSupportedActions[1] == 1'b1 && CVA6Cfg.DebugEn && !debug_mode_i)
-                          fire_req_LD.action = riscv::DEBUG_REQUEST;
+                          fire_req_LD.action = riscv_pkg::DEBUG_REQUEST;
                         default: ;
                       endcase
                     end
@@ -599,10 +599,10 @@ CVA6Cfg.NrCommitPorts
                     unique case (trigger_32_tdata1_d[i].mc6_type.action)
                       4'd0:
                       if (CVA6Cfg.SdtrigSupportedActions[0] == 1'b1)
-                        fire_req_LD.action = riscv::BREAKPOINT;
+                        fire_req_LD.action = riscv_pkg::BREAKPOINT;
                       4'd1:
                       if (CVA6Cfg.SdtrigSupportedActions[1] == 1'b1 && CVA6Cfg.DebugEn && !debug_mode_i)
-                        fire_req_LD.action = riscv::DEBUG_REQUEST;
+                        fire_req_LD.action = riscv_pkg::DEBUG_REQUEST;
                       default: ;
                     endcase
                   end
@@ -628,10 +628,10 @@ CVA6Cfg.NrCommitPorts
                       unique case (trigger_32_tdata1_d[i].mc6_type.action)
                         4'd0:
                         if (CVA6Cfg.SdtrigSupportedActions[0] == 1'b1)
-                          fire_req_LA.action = riscv::BREAKPOINT;
+                          fire_req_LA.action = riscv_pkg::BREAKPOINT;
                         4'd1:
                         if (CVA6Cfg.SdtrigSupportedActions[1] == 1'b1 && CVA6Cfg.DebugEn && !debug_mode_i)
-                          fire_req_LA.action = riscv::DEBUG_REQUEST;
+                          fire_req_LA.action = riscv_pkg::DEBUG_REQUEST;
                         default: ;
                       endcase
                     end
@@ -640,10 +640,10 @@ CVA6Cfg.NrCommitPorts
                     unique case (trigger_32_tdata1_d[i].mc6_type.action)
                       4'd0:
                       if (CVA6Cfg.SdtrigSupportedActions[0] == 1'b1)
-                        fire_req_LA.action = riscv::BREAKPOINT;
+                        fire_req_LA.action = riscv_pkg::BREAKPOINT;
                       4'd1:
                       if (CVA6Cfg.SdtrigSupportedActions[1] == 1'b1 && CVA6Cfg.DebugEn && !debug_mode_i)
-                        fire_req_LA.action = riscv::DEBUG_REQUEST;
+                        fire_req_LA.action = riscv_pkg::DEBUG_REQUEST;
                       default: ;
                     endcase
                   end
@@ -662,7 +662,7 @@ CVA6Cfg.NrCommitPorts
             trigger_32_tdata1_d[i].etrigger_type.vu
           );
           // S_MODE context match check
-          if (priv_lvl_i == riscv::PRIV_LVL_S && trigger_32_tdata1_d[i].etrigger_type.s) begin
+          if (priv_lvl_i == riscv_pkg::PRIV_LVL_S && trigger_32_tdata1_d[i].etrigger_type.s) begin
             if (CVA6Cfg.IS_XLEN32) begin
               scontext_match[i] = match_scontext32(
                 scontext_i[31:0],
@@ -691,10 +691,10 @@ CVA6Cfg.NrCommitPorts
             fire_req_Etrigger.valid = 1'b1;
             unique case (trigger_32_tdata1_d[i].etrigger_type.action)
               6'd0:
-              if (CVA6Cfg.SdtrigSupportedActions[0]) fire_req_Etrigger.action = riscv::BREAKPOINT;
+              if (CVA6Cfg.SdtrigSupportedActions[0]) fire_req_Etrigger.action = riscv_pkg::BREAKPOINT;
               6'd1:
               if (CVA6Cfg.SdtrigSupportedActions[1])
-                fire_req_Etrigger.action = riscv::DEBUG_REQUEST;
+                fire_req_Etrigger.action = riscv_pkg::DEBUG_REQUEST;
               default: ;
             endcase
           end
@@ -720,7 +720,7 @@ CVA6Cfg.NrCommitPorts
             trigger_32_tdata1_d[i].itrigger_type.vu
           );
           // S_MODE context match check
-          if (priv_lvl_i == riscv::PRIV_LVL_S && trigger_32_tdata1_d[i].itrigger_type.s) begin
+          if (priv_lvl_i == riscv_pkg::PRIV_LVL_S && trigger_32_tdata1_d[i].itrigger_type.s) begin
             if (CVA6Cfg.IS_XLEN32) begin
               scontext_match[i] = match_scontext32(
                 scontext_i[31:0],
@@ -753,10 +753,10 @@ CVA6Cfg.NrCommitPorts
             fire_req_Itrigger.valid = 1'b1;
             case (trigger_32_tdata1_d[i].itrigger_type.action)
               6'd0:
-              if (CVA6Cfg.SdtrigSupportedActions[0]) fire_req_Itrigger.action = riscv::BREAKPOINT;
+              if (CVA6Cfg.SdtrigSupportedActions[0]) fire_req_Itrigger.action = riscv_pkg::BREAKPOINT;
               6'd1:
               if (CVA6Cfg.SdtrigSupportedActions[1])
-                fire_req_Itrigger.action = riscv::DEBUG_REQUEST;
+                fire_req_Itrigger.action = riscv_pkg::DEBUG_REQUEST;
               default: ;
             endcase
           end

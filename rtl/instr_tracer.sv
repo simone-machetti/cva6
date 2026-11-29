@@ -46,7 +46,7 @@ module instr_tracer #(
   input logic [CVA6Cfg.PLEN-1:0]                       ld_paddr,
   input bp_resolve_t                                   resolve_branch, // misprediction
   input exception_t                                    commit_exception,
-  input riscv::priv_lvl_t                              priv_lvl, // current privilege level
+  input riscv_pkg::priv_lvl_t                              priv_lvl, // current privilege level
   input logic                                          debug_mode,
 
   input logic[CVA6Cfg.XLEN-1:0]                        hart_id_i
@@ -206,7 +206,7 @@ module instr_tracer #(
         // --------------
         // Exceptions
         // --------------
-        if (i == 0 && commit_exception.valid && !(debug_mode && commit_exception.cause == riscv::BREAKPOINT)) begin
+        if (i == 0 && commit_exception.valid && !(debug_mode && commit_exception.cause == riscv_pkg::BREAKPOINT)) begin
           // print exception
           printException(commit_instr[0].pc, commit_exception.cause, commit_exception.tval);
         end
@@ -252,7 +252,7 @@ module instr_tracer #(
     bp              = {};
   endfunction
 
-  function void printInstr(scoreboard_entry_t sbe, logic [31:0] instr, logic [63:0] result, logic dest_we_valid, logic dest_is_fp, logic [CVA6Cfg.PLEN-1:0] paddr, riscv::priv_lvl_t priv_lvl, logic debug_mode, bp_resolve_t bp);
+  function void printInstr(scoreboard_entry_t sbe, logic [31:0] instr, logic [63:0] result, logic dest_we_valid, logic dest_is_fp, logic [CVA6Cfg.PLEN-1:0] paddr, riscv_pkg::priv_lvl_t priv_lvl, logic debug_mode, bp_resolve_t bp);
     automatic instr_trace_item #(
       .CVA6Cfg(CVA6Cfg),
       .bp_resolve_t(bp_resolve_t),
@@ -276,7 +276,7 @@ module instr_tracer #(
     automatic string print_instr = iti.printInstr();
     automatic logic commit_is_fp = dest_we_valid ? dest_is_fp : ariane_pkg::is_rd_fpr(sbe.op);
     if (ariane_pkg::ENABLE_SPIKE_COMMIT_LOG && !debug_mode) begin
-      $fwrite(commit_log, riscv::spikeCommitLog(sbe.pc, priv_lvl, instr, sbe.rd, result, commit_is_fp));
+      $fwrite(commit_log, riscv_pkg::spikeCommitLog(sbe.pc, priv_lvl, instr, sbe.rd, result, commit_is_fp));
     end
     $fwrite(f, {print_instr, "\n"});
   endfunction

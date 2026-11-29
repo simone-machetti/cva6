@@ -106,45 +106,45 @@ package ariane_pkg;
 
   // read mask for SSTATUS over MSTATUS
   function automatic logic [63:0] smode_status_read_mask(config_pkg::cva6_cfg_t Cfg);
-    return riscv::SSTATUS_UIE
-    | riscv::SSTATUS_SIE
-    | riscv::SSTATUS_SPIE
-    | riscv::SSTATUS_UBE
-    | riscv::SSTATUS_SPP
-    | riscv::SSTATUS_FS
-    | riscv::SSTATUS_XS
-    | riscv::SSTATUS_SUM
-    | riscv::SSTATUS_MXR
-    | riscv::SSTATUS_UPIE
-    | riscv::SSTATUS_SPIE
-    | riscv::SSTATUS_UXL
-    | riscv::sstatus_sd(Cfg.IS_XLEN64);
+    return riscv_pkg::SSTATUS_UIE
+    | riscv_pkg::SSTATUS_SIE
+    | riscv_pkg::SSTATUS_SPIE
+    | riscv_pkg::SSTATUS_UBE
+    | riscv_pkg::SSTATUS_SPP
+    | riscv_pkg::SSTATUS_FS
+    | riscv_pkg::SSTATUS_XS
+    | riscv_pkg::SSTATUS_SUM
+    | riscv_pkg::SSTATUS_MXR
+    | riscv_pkg::SSTATUS_UPIE
+    | riscv_pkg::SSTATUS_SPIE
+    | riscv_pkg::SSTATUS_UXL
+    | riscv_pkg::sstatus_sd(Cfg.IS_XLEN64);
   endfunction
 
-  localparam logic [63:0] SMODE_STATUS_WRITE_MASK = riscv::SSTATUS_SIE
-                                                    | riscv::SSTATUS_SPIE
-                                                    | riscv::SSTATUS_SPP
-                                                    | riscv::SSTATUS_FS
-                                                    | riscv::SSTATUS_SUM
-                                                    | riscv::SSTATUS_MXR;
+  localparam logic [63:0] SMODE_STATUS_WRITE_MASK = riscv_pkg::SSTATUS_SIE
+                                                    | riscv_pkg::SSTATUS_SPIE
+                                                    | riscv_pkg::SSTATUS_SPP
+                                                    | riscv_pkg::SSTATUS_FS
+                                                    | riscv_pkg::SSTATUS_SUM
+                                                    | riscv_pkg::SSTATUS_MXR;
 
-  localparam logic [63:0] HSTATUS_WRITE_MASK      = riscv::HSTATUS_VSBE
-                                                    | riscv::HSTATUS_GVA
-                                                    | riscv::HSTATUS_SPV
-                                                    | riscv::HSTATUS_SPVP
-                                                    | riscv::HSTATUS_HU
-                                                    | riscv::HSTATUS_VTVM
-                                                    | riscv::HSTATUS_VTW
-                                                    | riscv::HSTATUS_VTSR;
+  localparam logic [63:0] HSTATUS_WRITE_MASK      = riscv_pkg::HSTATUS_VSBE
+                                                    | riscv_pkg::HSTATUS_GVA
+                                                    | riscv_pkg::HSTATUS_SPV
+                                                    | riscv_pkg::HSTATUS_SPVP
+                                                    | riscv_pkg::HSTATUS_HU
+                                                    | riscv_pkg::HSTATUS_VTVM
+                                                    | riscv_pkg::HSTATUS_VTW
+                                                    | riscv_pkg::HSTATUS_VTSR;
 
   // hypervisor delegable interrupts
   function automatic logic [31:0] hs_deleg_interrupts(config_pkg::cva6_cfg_t Cfg);
-    return riscv::MIP_VSSIP | riscv::MIP_VSTIP | riscv::MIP_VSEIP;
+    return riscv_pkg::MIP_VSSIP | riscv_pkg::MIP_VSTIP | riscv_pkg::MIP_VSEIP;
   endfunction
 
   // virtual supervisor delegable interrupts
   function automatic logic [31:0] vs_deleg_interrupts(config_pkg::cva6_cfg_t Cfg);
-    return riscv::MIP_VSSIP | riscv::MIP_VSTIP | riscv::MIP_VSEIP;
+    return riscv_pkg::MIP_VSSIP | riscv_pkg::MIP_VSTIP | riscv_pkg::MIP_VSEIP;
   endfunction
 
   // ---------------
@@ -248,14 +248,14 @@ package ariane_pkg;
   localparam int unsigned ICACHE_LINE_WIDTH = `CONFIG_L1I_CACHELINE_WIDTH;
   localparam int unsigned ICACHE_SET_ASSOC = `CONFIG_L1I_ASSOCIATIVITY;
   localparam int unsigned ICACHE_INDEX_WIDTH = $clog2(`CONFIG_L1I_SIZE / ICACHE_SET_ASSOC);
-  localparam int unsigned ICACHE_TAG_WIDTH = riscv::PLEN - ICACHE_INDEX_WIDTH;
+  localparam int unsigned ICACHE_TAG_WIDTH = riscv_pkg::PLEN - ICACHE_INDEX_WIDTH;
   localparam int unsigned AXI_USER_WIDTH = 64;
   localparam int unsigned ICACHE_USER_LINE_WIDTH = (AXI_USER_WIDTH == 1) ? 4 : 128;  // in bit
   // D$
   localparam int unsigned DCACHE_LINE_WIDTH = `CONFIG_L1D_CACHELINE_WIDTH;
   localparam int unsigned DCACHE_SET_ASSOC = `CONFIG_L1D_ASSOCIATIVITY;
   localparam int unsigned DCACHE_INDEX_WIDTH = $clog2(`CONFIG_L1D_SIZE / DCACHE_SET_ASSOC);
-  localparam int unsigned DCACHE_TAG_WIDTH = riscv::PLEN - DCACHE_INDEX_WIDTH;
+  localparam int unsigned DCACHE_TAG_WIDTH = riscv_pkg::PLEN - DCACHE_INDEX_WIDTH;
   localparam int unsigned DCACHE_USER_LINE_WIDTH = (AXI_USER_WIDTH == 1) ? 4 : 128;  // in bit
   localparam int unsigned DCACHE_USER_WIDTH = top_cva6_pkg::CVA6ConfigDataUserWidth;
 
@@ -660,7 +660,7 @@ package ariane_pkg;
     logic             is_4M;    //
     logic [20-1:0]    vpn;      //VPN (32bits) = 20bits + 12bits offset
     logic [9-1:0]     asid;     //ASID length = 9 for Sv32 mmu
-    riscv::pte_sv32_t content;
+    riscv_pkg::pte_sv32_t content;
   } tlb_update_sv32_t;
 
   typedef enum logic [1:0] {
@@ -857,7 +857,7 @@ package ariane_pkg;
   // computes the paddr based on the page size, ppn and offset
   function automatic logic [40:0] make_gpaddr(input logic s_st_enbl, input logic is_1G,
                                               input logic is_2M, input logic [63:0] vaddr,
-                                              input riscv::pte_t pte);
+                                              input riscv_pkg::pte_t pte);
     logic [40:0] gpaddr;
     if (s_st_enbl) begin
       gpaddr = {pte.ppn[28:0], vaddr[11:0]};
@@ -874,7 +874,7 @@ package ariane_pkg;
   // computes the final gppn based on the guest physical address
   function automatic logic [28:0] make_gppn(input logic s_st_enbl, input logic is_1G,
                                             input logic is_2M, input logic [28:0] vpn,
-                                            input riscv::pte_t pte);
+                                            input riscv_pkg::pte_t pte);
     logic [28:0] gppn;
     if (s_st_enbl) begin
       gppn = pte.ppn[28:0];

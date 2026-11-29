@@ -148,10 +148,10 @@ module zcmt_decoder #(
               $unsigned($signed({ypb_zcmt_rsp_i.rdata[CVA6Cfg.XLEN-1:1], 1'b0}) - $signed(pc_i));
           if (instr_i[9:2] < 32) begin
             // jal pc_offset, x0 for no return stack
-            instr_o = {20'h0, 5'h0, riscv::OpcodeJal};
+            instr_o = {20'h0, 5'h0, riscv_pkg::OpcodeJal};
           end else if ((instr_i[9:2] >= 32) && (instr_i[9:2] <= 255)) begin
             // jal pc_offset, x1 for return stack
-            instr_o = {20'h0, 5'h1, riscv::OpcodeJal};
+            instr_o = {20'h0, 5'h1, riscv_pkg::OpcodeJal};
           end else begin
             illegal_instr_o = 1'b1;
             instr_o = instr_i;

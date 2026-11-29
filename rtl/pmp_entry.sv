@@ -23,7 +23,7 @@ module pmp_entry #(
     // Configuration
     input logic [CVA6Cfg.PLEN-3:0] conf_addr_i,
     input logic [CVA6Cfg.PLEN-3:0] conf_addr_prev_i,
-    input riscv::pmp_addr_mode_t conf_addr_mode_i,
+    input riscv_pkg::pmp_addr_mode_t conf_addr_mode_i,
 
     // Output
     output logic match_o
@@ -50,7 +50,7 @@ module pmp_entry #(
 
   always_comb begin
     case (conf_addr_mode_i)
-      riscv::TOR: begin
+      riscv_pkg::TOR: begin
         base = '0;
         mask = '0;
         size = '0;
@@ -69,7 +69,7 @@ module pmp_entry #(
         // synthesis translate_on
 
       end
-      riscv::NAPOT: begin
+      riscv_pkg::NAPOT: begin
 
         // use the extracted trailing ones
         size = {{(32 - $clog2(CVA6Cfg.PLEN)) {1'b0}}, trail_ones} + 3;
@@ -81,7 +81,7 @@ module pmp_entry #(
         // synthesis translate_off
         // size extract checks
         assert (size >= 2);
-        if (conf_addr_mode_i == riscv::NAPOT) begin
+        if (conf_addr_mode_i == riscv_pkg::NAPOT) begin
           assert (size > 2);
           if (size < CVA6Cfg.PLEN - 2) assert (conf_addr_i[size-3] == 0);
           for (int i = 0; i < CVA6Cfg.PLEN - 2; i++) begin
@@ -109,7 +109,7 @@ module pmp_entry #(
         // synthesis translate_on
 
       end
-      riscv::OFF: begin
+      riscv_pkg::OFF: begin
         match_o = 1'b0;
         base = '0;
         mask = '0;

@@ -117,7 +117,7 @@ module branch_unit #(
   always_comb begin : exception_handling
 
     // Do a jump if it is either unconditional jump (JAL | JALR) or `taken` conditional jump
-    branch_exception_o.cause = riscv::INSTR_ADDR_MISALIGNED;
+    branch_exception_o.cause = riscv_pkg::INSTR_ADDR_MISALIGNED;
     branch_exception_o.valid = 1'b0;
     if (CVA6Cfg.TvalEn)
       branch_exception_o.tval = {

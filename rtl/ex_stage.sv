@@ -198,11 +198,11 @@ module ex_stage
     input logic flush_tlb_vvma_i,
     input logic flush_tlb_gvma_i,
     // Privilege mode - CSR_REGFILE
-    input riscv::priv_lvl_t priv_lvl_i,
+    input riscv_pkg::priv_lvl_t priv_lvl_i,
     // Virtualization mode - CSR_REGFILE
     input logic v_i,
     // Privilege level at which load and stores should happen - CSR_REGFILE
-    input riscv::priv_lvl_t ld_st_priv_lvl_i,
+    input riscv_pkg::priv_lvl_t ld_st_priv_lvl_i,
     // Virtualization mode at which load and stores should happen - CSR_REGFILE
     input logic ld_st_v_i,
     // Instruction is hypervisor load/store - CSR_REGFILE
@@ -257,7 +257,7 @@ module ex_stage
     // To count the data TLB misses - PERF_COUNTERS
     output logic dtlb_miss_o,
     // Report the PMP configuration - CSR_REGFILE
-    input riscv::pmpcfg_t [avoid_neg(CVA6Cfg.NrPMPEntries-1):0] pmpcfg_i,
+    input riscv_pkg::pmpcfg_t [avoid_neg(CVA6Cfg.NrPMPEntries-1):0] pmpcfg_i,
     // Report the PMP addresses - CSR_REGFILE
     input logic [avoid_neg(CVA6Cfg.NrPMPEntries-1):0][CVA6Cfg.PLEN-3:0] pmpaddr_i,
     // Information dedicated to RVFI - RVFI

@@ -50,9 +50,9 @@ module compressed_decoder #(
     // S: | imm[11:5] | rs2 | rs1 | funct3 | imm[4:0] | opcode |
     unique case (instr_i[1:0])
       // C0
-      riscv::OpcodeC0: begin
+      riscv_pkg::OpcodeC0: begin
         unique case (instr_i[15:13])
-          riscv::OpcodeC0Addi4spn: begin
+          riscv_pkg::OpcodeC0Addi4spn: begin
             // c.addi4spn -> addi rd', x2, imm
             instr_o = {
               2'b0,
@@ -65,12 +65,12 @@ module compressed_decoder #(
               3'b000,
               2'b01,
               instr_i[4:2],
-              riscv::OpcodeOpImm
+              riscv_pkg::OpcodeOpImm
             };
             if (instr_i[12:5] == 8'b0) illegal_instr_o = 1'b1;
           end
 
-          riscv::OpcodeC0Fld: begin
+          riscv_pkg::OpcodeC0Fld: begin
             if (CVA6Cfg.RVD) begin
               // c.fld -> fld rd', imm(rs1')
               // CLD: | funct3 | imm[5:3] | rs1' | imm[7:6] | rd' | C0 |
@@ -84,14 +84,14 @@ module compressed_decoder #(
                 3'b011,
                 2'b01,
                 instr_i[4:2],
-                riscv::OpcodeLoadFp
+                riscv_pkg::OpcodeLoadFp
               };
             end else begin
               illegal_instr_o = 1'b1;
             end
           end
 
-          riscv::OpcodeC0Lw: begin
+          riscv_pkg::OpcodeC0Lw: begin
             // c.lw -> lw rd', imm(rs1')
             instr_o = {
               5'b0,
@@ -104,11 +104,11 @@ module compressed_decoder #(
               3'b010,
               2'b01,
               instr_i[4:2],
-              riscv::OpcodeLoad
+              riscv_pkg::OpcodeLoad
             };
           end
 
-          riscv::OpcodeC0Ld: begin
+          riscv_pkg::OpcodeC0Ld: begin
             // RV64
             //   c.ld -> ld rd', imm(rs1')
             // RV32
@@ -125,7 +125,7 @@ module compressed_decoder #(
                 3'b011,
                 2'b01,
                 instr_i[4:2],
-                riscv::OpcodeLoad
+                riscv_pkg::OpcodeLoad
               };
             end else begin
               if (CVA6Cfg.RVF) begin
@@ -141,7 +141,7 @@ module compressed_decoder #(
                   3'b010,
                   2'b01,
                   instr_i[4:2],
-                  riscv::OpcodeLoadFp
+                  riscv_pkg::OpcodeLoadFp
                 };
               end else begin
                 illegal_instr_o = 1'b1;
@@ -149,7 +149,7 @@ module compressed_decoder #(
             end
           end
 
-          riscv::OpcodeC0Zcb: begin
+          riscv_pkg::OpcodeC0Zcb: begin
             if (CVA6Cfg.RVZCB) begin
               unique case (instr_i[12:10])
                 3'b000: begin
@@ -163,7 +163,7 @@ module compressed_decoder #(
                     3'b100,
                     2'b01,
                     instr_i[4:2],
-                    riscv::OpcodeLoad
+                    riscv_pkg::OpcodeLoad
                   };
                 end
 
@@ -179,7 +179,7 @@ module compressed_decoder #(
                       3'b001,
                       2'b01,
                       instr_i[4:2],
-                      riscv::OpcodeLoad
+                      riscv_pkg::OpcodeLoad
                     };
                   end else begin
                     // c.lhu -> lhu rd', uimm(rs1')
@@ -192,7 +192,7 @@ module compressed_decoder #(
                       3'b101,
                       2'b01,
                       instr_i[4:2],
-                      riscv::OpcodeLoad
+                      riscv_pkg::OpcodeLoad
                     };
                   end
                 end
@@ -209,7 +209,7 @@ module compressed_decoder #(
                     3'b0,
                     instr_i[5],
                     instr_i[6],
-                    riscv::OpcodeStore
+                    riscv_pkg::OpcodeStore
                   };
                 end
 
@@ -225,7 +225,7 @@ module compressed_decoder #(
                     3'b0,
                     instr_i[5],
                     1'b0,
-                    riscv::OpcodeStore
+                    riscv_pkg::OpcodeStore
                   };
                   if (instr_i[6] == 1'b1) illegal_instr_o = 1'b1;
                 end
@@ -241,7 +241,7 @@ module compressed_decoder #(
             end
           end
 
-          riscv::OpcodeC0Fsd: begin
+          riscv_pkg::OpcodeC0Fsd: begin
             if (CVA6Cfg.RVD) begin
               // c.fsd -> fsd rs2', imm(rs1')
               instr_o = {
@@ -255,14 +255,14 @@ module compressed_decoder #(
                 3'b011,
                 instr_i[11:10],
                 3'b000,
-                riscv::OpcodeStoreFp
+                riscv_pkg::OpcodeStoreFp
               };
             end else begin
               illegal_instr_o = 1'b1;
             end
           end
 
-          riscv::OpcodeC0Sw: begin
+          riscv_pkg::OpcodeC0Sw: begin
             // c.sw -> sw rs2', imm(rs1')
             instr_o = {
               5'b0,
@@ -276,11 +276,11 @@ module compressed_decoder #(
               instr_i[11:10],
               instr_i[6],
               2'b00,
-              riscv::OpcodeStore
+              riscv_pkg::OpcodeStore
             };
           end
 
-          riscv::OpcodeC0Sd: begin
+          riscv_pkg::OpcodeC0Sd: begin
             // RV64
             //   c.sd -> sd rs2', imm(rs1')
             // RV32
@@ -297,7 +297,7 @@ module compressed_decoder #(
                 3'b011,
                 instr_i[11:10],
                 3'b000,
-                riscv::OpcodeStore
+                riscv_pkg::OpcodeStore
               };
             end else begin
               if (CVA6Cfg.RVF) begin
@@ -313,7 +313,7 @@ module compressed_decoder #(
                   instr_i[11:10],
                   instr_i[6],
                   2'b00,
-                  riscv::OpcodeStoreFp
+                  riscv_pkg::OpcodeStoreFp
                 };
               end else begin
                 illegal_instr_o = 1'b1;
@@ -328,9 +328,9 @@ module compressed_decoder #(
       end
 
       // C1
-      riscv::OpcodeC1: begin
+      riscv_pkg::OpcodeC1: begin
         unique case (instr_i[15:13])
-          riscv::OpcodeC1Addi: begin
+          riscv_pkg::OpcodeC1Addi: begin
             // c.addi -> addi rd, rd, nzimm
             // c.nop -> addi 0, 0, 0
             instr_o = {
@@ -340,12 +340,12 @@ module compressed_decoder #(
               instr_i[11:7],
               3'b0,
               instr_i[11:7],
-              riscv::OpcodeOpImm
+              riscv_pkg::OpcodeOpImm
             };
           end
 
 
-          riscv::OpcodeC1Addiw: begin  // or riscv::OpcodeC1Jal for RV32IC
+          riscv_pkg::OpcodeC1Addiw: begin  // or riscv_pkg::OpcodeC1Jal for RV32IC
             if (CVA6Cfg.IS_XLEN64) begin
               // c.addiw -> addiw rd, rd, nzimm for RV64IC
               if (instr_i[11:7] != 5'h0) begin  // only valid if the destination is not r0
@@ -356,7 +356,7 @@ module compressed_decoder #(
                   instr_i[11:7],
                   3'b0,
                   instr_i[11:7],
-                  riscv::OpcodeOpImm32
+                  riscv_pkg::OpcodeOpImm32
                 };
               end else begin
                 illegal_instr_o = 1'b1;
@@ -374,7 +374,7 @@ module compressed_decoder #(
                 instr_i[5:3],
                 {9{instr_i[12]}},
                 5'b1,
-                riscv::OpcodeJal
+                riscv_pkg::OpcodeJal
               };
 
 
@@ -382,7 +382,7 @@ module compressed_decoder #(
             end
           end
 
-          riscv::OpcodeC1Li: begin
+          riscv_pkg::OpcodeC1Li: begin
             // c.li -> addi rd, x0, nzimm
             instr_o = {
               {6{instr_i[12]}},
@@ -391,13 +391,13 @@ module compressed_decoder #(
               5'b0,
               3'b0,
               instr_i[11:7],
-              riscv::OpcodeOpImm
+              riscv_pkg::OpcodeOpImm
             };
           end
 
-          riscv::OpcodeC1LuiAddi16sp: begin
+          riscv_pkg::OpcodeC1LuiAddi16sp: begin
             // c.lui -> lui rd, imm
-            instr_o = {{15{instr_i[12]}}, instr_i[6:2], instr_i[11:7], riscv::OpcodeLui};
+            instr_o = {{15{instr_i[12]}}, instr_i[6:2], instr_i[11:7], riscv_pkg::OpcodeLui};
 
             if (instr_i[11:7] == 5'h02) begin
               // c.addi16sp -> addi x2, x2, nzimm
@@ -411,14 +411,14 @@ module compressed_decoder #(
                 5'h02,
                 3'b000,
                 5'h02,
-                riscv::OpcodeOpImm
+                riscv_pkg::OpcodeOpImm
               };
             end
 
             if ({instr_i[12], instr_i[6:2]} == 6'b0) illegal_instr_o = 1'b1;
           end
 
-          riscv::OpcodeC1MiscAlu: begin
+          riscv_pkg::OpcodeC1MiscAlu: begin
             unique case (instr_i[11:10])
               2'b00, 2'b01: begin
                 // 00: c.srli -> srli rd, rd, shamt
@@ -434,7 +434,7 @@ module compressed_decoder #(
                   3'b101,
                   2'b01,
                   instr_i[9:7],
-                  riscv::OpcodeOpImm
+                  riscv_pkg::OpcodeOpImm
                 };
               end
 
@@ -449,7 +449,7 @@ module compressed_decoder #(
                   3'b111,
                   2'b01,
                   instr_i[9:7],
-                  riscv::OpcodeOpImm
+                  riscv_pkg::OpcodeOpImm
                 };
               end
 
@@ -469,7 +469,7 @@ module compressed_decoder #(
                       3'b000,
                       2'b01,
                       instr_i[9:7],
-                      riscv::OpcodeOp
+                      riscv_pkg::OpcodeOp
                     };
                   end
 
@@ -484,7 +484,7 @@ module compressed_decoder #(
                       3'b100,
                       2'b01,
                       instr_i[9:7],
-                      riscv::OpcodeOp
+                      riscv_pkg::OpcodeOp
                     };
                   end
 
@@ -499,7 +499,7 @@ module compressed_decoder #(
                       3'b110,
                       2'b01,
                       instr_i[9:7],
-                      riscv::OpcodeOp
+                      riscv_pkg::OpcodeOp
                     };
                   end
 
@@ -514,7 +514,7 @@ module compressed_decoder #(
                       3'b111,
                       2'b01,
                       instr_i[9:7],
-                      riscv::OpcodeOp
+                      riscv_pkg::OpcodeOp
                     };
                   end
 
@@ -531,7 +531,7 @@ module compressed_decoder #(
                         3'b000,
                         2'b01,
                         instr_i[9:7],
-                        riscv::OpcodeOp32
+                        riscv_pkg::OpcodeOp32
                       };
                     end else begin
                       illegal_instr_o = 1'b1;
@@ -551,7 +551,7 @@ module compressed_decoder #(
                         3'b000,
                         2'b01,
                         instr_i[9:7],
-                        riscv::OpcodeOp32
+                        riscv_pkg::OpcodeOp32
                       };
                     end else begin
                       illegal_instr_o = 1'b1;
@@ -571,7 +571,7 @@ module compressed_decoder #(
                         3'b000,
                         2'b01,
                         instr_i[9:7],
-                        riscv::OpcodeOp
+                        riscv_pkg::OpcodeOp
                       };
                     end else begin
                       instr_o = instr_i;
@@ -593,7 +593,7 @@ module compressed_decoder #(
                             3'b111,
                             2'b01,
                             instr_i[9:7],
-                            riscv::OpcodeOpImm
+                            riscv_pkg::OpcodeOpImm
                           };
                         end
 
@@ -608,7 +608,7 @@ module compressed_decoder #(
                               3'b001,
                               2'b01,
                               instr_i[9:7],
-                              riscv::OpcodeOpImm
+                              riscv_pkg::OpcodeOpImm
                             };
                           end else illegal_instr_o = 1'b1;
                         end
@@ -625,7 +625,7 @@ module compressed_decoder #(
                                 3'b100,
                                 2'b01,
                                 instr_i[9:7],
-                                riscv::OpcodeOp32
+                                riscv_pkg::OpcodeOp32
                               };
                             end else begin
                               instr_o = {
@@ -636,7 +636,7 @@ module compressed_decoder #(
                                 3'b100,
                                 2'b01,
                                 instr_i[9:7],
-                                riscv::OpcodeOp
+                                riscv_pkg::OpcodeOp
                               };
                             end
                           end else illegal_instr_o = 1'b1;
@@ -653,7 +653,7 @@ module compressed_decoder #(
                               3'b001,
                               2'b01,
                               instr_i[9:7],
-                              riscv::OpcodeOpImm
+                              riscv_pkg::OpcodeOpImm
                             };
                           end else illegal_instr_o = 1'b1;
                         end
@@ -670,7 +670,7 @@ module compressed_decoder #(
                                 3'b000,
                                 2'b01,
                                 instr_i[9:7],
-                                riscv::OpcodeOp32
+                                riscv_pkg::OpcodeOp32
                               };
                             end else begin
                               illegal_instr_o = 1'b1;
@@ -687,7 +687,7 @@ module compressed_decoder #(
                             3'b100,
                             2'b01,
                             instr_i[9:7],
-                            riscv::OpcodeOpImm
+                            riscv_pkg::OpcodeOpImm
                           };
                         end
 
@@ -703,7 +703,7 @@ module compressed_decoder #(
             endcase
           end
 
-          riscv::OpcodeC1J: begin
+          riscv_pkg::OpcodeC1J: begin
             // 101: c.j   -> jal x0, imm
             instr_o = {
               instr_i[12],
@@ -717,11 +717,11 @@ module compressed_decoder #(
               {9{instr_i[12]}},
               4'b0,
               ~instr_i[15],
-              riscv::OpcodeJal
+              riscv_pkg::OpcodeJal
             };
           end
 
-          riscv::OpcodeC1Beqz, riscv::OpcodeC1Bnez: begin
+          riscv_pkg::OpcodeC1Beqz, riscv_pkg::OpcodeC1Bnez: begin
             // 0: c.beqz -> beq rs1', x0, imm
             // 1: c.bnez -> bne rs1', x0, imm
             instr_o = {
@@ -736,16 +736,16 @@ module compressed_decoder #(
               instr_i[11:10],
               instr_i[4:3],
               instr_i[12],
-              riscv::OpcodeBranch
+              riscv_pkg::OpcodeBranch
             };
           end
         endcase
       end
 
       // C2
-      riscv::OpcodeC2: begin
+      riscv_pkg::OpcodeC2: begin
         unique case (instr_i[15:13])
-          riscv::OpcodeC2Slli: begin
+          riscv_pkg::OpcodeC2Slli: begin
             // c.slli -> slli rd, rd, shamt
             instr_o = {
               6'b0,
@@ -754,11 +754,11 @@ module compressed_decoder #(
               instr_i[11:7],
               3'b001,
               instr_i[11:7],
-              riscv::OpcodeOpImm
+              riscv_pkg::OpcodeOpImm
             };
           end
 
-          riscv::OpcodeC2Fldsp: begin
+          riscv_pkg::OpcodeC2Fldsp: begin
             if (CVA6Cfg.RVD) begin
               // c.fldsp -> fld rd, imm(x2)
               instr_o = {
@@ -770,14 +770,14 @@ module compressed_decoder #(
                 5'h02,
                 3'b011,
                 instr_i[11:7],
-                riscv::OpcodeLoadFp
+                riscv_pkg::OpcodeLoadFp
               };
             end else begin
               illegal_instr_o = 1'b1;
             end
           end
 
-          riscv::OpcodeC2Lwsp: begin
+          riscv_pkg::OpcodeC2Lwsp: begin
             // c.lwsp -> lw rd, imm(x2)
             instr_o = {
               4'b0,
@@ -788,12 +788,12 @@ module compressed_decoder #(
               5'h02,
               3'b010,
               instr_i[11:7],
-              riscv::OpcodeLoad
+              riscv_pkg::OpcodeLoad
             };
             if (instr_i[11:7] == 5'b0) illegal_instr_o = 1'b1;
           end
 
-          riscv::OpcodeC2Ldsp: begin
+          riscv_pkg::OpcodeC2Ldsp: begin
             // RV64
             //   c.ldsp -> ld rd, imm(x2)
             // RV32
@@ -808,7 +808,7 @@ module compressed_decoder #(
                 5'h02,
                 3'b011,
                 instr_i[11:7],
-                riscv::OpcodeLoad
+                riscv_pkg::OpcodeLoad
               };
               if (instr_i[11:7] == 5'b0) illegal_instr_o = 1'b1;
             end else begin
@@ -822,7 +822,7 @@ module compressed_decoder #(
                   5'h02,
                   3'b010,
                   instr_i[11:7],
-                  riscv::OpcodeLoadFp
+                  riscv_pkg::OpcodeLoadFp
                 };
               end else begin
                 illegal_instr_o = 1'b1;
@@ -830,20 +830,20 @@ module compressed_decoder #(
             end
           end
 
-          riscv::OpcodeC2JalrMvAdd: begin
+          riscv_pkg::OpcodeC2JalrMvAdd: begin
             if (instr_i[12] == 1'b0) begin
               // c.mv -> add rd/rs1, x0, rs2
-              instr_o = {7'b0, instr_i[6:2], 5'b0, 3'b0, instr_i[11:7], riscv::OpcodeOp};
+              instr_o = {7'b0, instr_i[6:2], 5'b0, 3'b0, instr_i[11:7], riscv_pkg::OpcodeOp};
 
               if (instr_i[6:2] == 5'b0) begin
                 // c.jr -> jalr x0, rd/rs1, 0
-                instr_o = {12'b0, instr_i[11:7], 3'b0, 5'b0, riscv::OpcodeJalr};
+                instr_o = {12'b0, instr_i[11:7], 3'b0, 5'b0, riscv_pkg::OpcodeJalr};
                 // rs1 != 0
                 illegal_instr_o = (instr_i[11:7] != '0) ? 1'b0 : 1'b1;
               end
             end else begin
               // c.add -> add rd, rd, rs2
-              instr_o = {7'b0, instr_i[6:2], instr_i[11:7], 3'b0, instr_i[11:7], riscv::OpcodeOp};
+              instr_o = {7'b0, instr_i[6:2], instr_i[11:7], 3'b0, instr_i[11:7], riscv_pkg::OpcodeOp};
 
               if (instr_i[6:2] == 5'b0) begin
                 if (instr_i[11:7] == 5'b0) begin
@@ -851,13 +851,13 @@ module compressed_decoder #(
                   instr_o = {32'h00_10_00_73};
                 end else begin
                   // c.jalr -> jalr x1, rs1, 0
-                  instr_o = {12'b0, instr_i[11:7], 3'b000, 5'b00001, riscv::OpcodeJalr};
+                  instr_o = {12'b0, instr_i[11:7], 3'b000, 5'b00001, riscv_pkg::OpcodeJalr};
                 end
               end
             end
           end
 
-          riscv::OpcodeC2Fsdsp: begin
+          riscv_pkg::OpcodeC2Fsdsp: begin
             if (CVA6Cfg.RVD) begin
               // c.fsdsp -> fsd rs2, imm(x2)
               instr_o = {
@@ -869,7 +869,7 @@ module compressed_decoder #(
                 3'b011,
                 instr_i[11:10],
                 3'b000,
-                riscv::OpcodeStoreFp
+                riscv_pkg::OpcodeStoreFp
               };
             end else if (CVA6Cfg.RVZCMP && (instr_i[12:10] == 3'b110 || instr_i[12:10] == 3'b111 || instr_i[12:10] == 3'b011)) begin
               is_macro_instr_o = 1;
@@ -878,7 +878,7 @@ module compressed_decoder #(
               is_zcmt_instr_o = 1'b1;
             else illegal_instr_o = 1'b1;
           end
-          riscv::OpcodeC2Swsp: begin
+          riscv_pkg::OpcodeC2Swsp: begin
             // c.swsp -> sw rs2, imm(x2)
             instr_o = {
               4'b0,
@@ -889,11 +889,11 @@ module compressed_decoder #(
               3'b010,
               instr_i[11:9],
               2'b00,
-              riscv::OpcodeStore
+              riscv_pkg::OpcodeStore
             };
           end
 
-          riscv::OpcodeC2Sdsp: begin
+          riscv_pkg::OpcodeC2Sdsp: begin
             // RV64
             //   c.sdsp -> sd rs2, imm(x2)
             // RV32
@@ -908,7 +908,7 @@ module compressed_decoder #(
                 3'b011,
                 instr_i[11:10],
                 3'b000,
-                riscv::OpcodeStore
+                riscv_pkg::OpcodeStore
               };
             end else begin
               if (CVA6Cfg.RVF) begin
@@ -921,7 +921,7 @@ module compressed_decoder #(
                   3'b010,
                   instr_i[11:9],
                   2'b00,
-                  riscv::OpcodeStoreFp
+                  riscv_pkg::OpcodeStoreFp
                 };
               end else begin
                 illegal_instr_o = 1'b1;

@@ -31,7 +31,7 @@
 //                                                                            //
 ////////////////////////////////////////////////////////////////////////////////
 
-import defs_div_sqrt_mvp::*;
+import defs_div_sqrt_mvp_pkg::*;
 
 module nrbd_nrsc_mvp
 

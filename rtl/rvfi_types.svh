@@ -117,7 +117,7 @@
   logic [Cfg.NrCommitPorts-1:0] commit_drop; \
   logic [Cfg.XLEN-1:0] ex_commit_cause; \
   logic ex_commit_valid; \
-  riscv::priv_lvl_t priv_lvl; \
+  riscv_pkg::priv_lvl_t priv_lvl; \
   logic [Cfg.VLEN-1:0] lsu_ctrl_vaddr; \
   ariane_pkg::fu_t lsu_ctrl_fu; \
   logic [(Cfg.XLEN/8)-1:0] lsu_ctrl_be; \
@@ -135,8 +135,8 @@
 }
 
 `define RVFI_PROBES_CSR_T(Cfg) struct packed { \
-  riscv::fcsr_t fcsr_q; \
-  riscv::dcsr_t dcsr_q; \
+  riscv_pkg::fcsr_t fcsr_q; \
+  riscv_pkg::dcsr_t dcsr_q; \
   logic [Cfg.XLEN-1:0] jvt_q; \
   logic [Cfg.XLEN-1:0] dpc_q; \
   logic [Cfg.XLEN-1:0] dscratch0_q; \
@@ -167,7 +167,7 @@
   logic [63:0] instret_q; \
   logic [Cfg.XLEN-1:0] dcache_q; \
   logic [Cfg.XLEN-1:0] icache_q; \
-  riscv::pmpcfg_t [63:0] pmpcfg_q; \
+  riscv_pkg::pmpcfg_t [63:0] pmpcfg_q; \
   logic [63:0][Cfg.PLEN-3:0] pmpaddr_q; \
 }
 
@@ -181,7 +181,7 @@
   logic  ex_valid; \
   logic [Cfg.XLEN-1:0] tval; \
   logic [Cfg.XLEN-1:0] cause; \
-  riscv::priv_lvl_t priv_lvl; \
+  riscv_pkg::priv_lvl_t priv_lvl; \
   logic [63:0] cycles; \
 }
 

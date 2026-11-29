@@ -46,7 +46,7 @@ ${CVA6_FLAT_DIR}/rtl/fpnew_opgroup_fmt_slice.sv
 ${CVA6_FLAT_DIR}/rtl/fpnew_opgroup_multifmt_slice.sv
 ${CVA6_FLAT_DIR}/rtl/fpnew_rounding.sv
 ${CVA6_FLAT_DIR}/rtl/fpnew_top.sv
-${CVA6_FLAT_DIR}/rtl/defs_div_sqrt_mvp.sv
+${CVA6_FLAT_DIR}/rtl/defs_div_sqrt_mvp_pkg.sv
 ${CVA6_FLAT_DIR}/rtl/control_mvp.sv
 ${CVA6_FLAT_DIR}/rtl/div_sqrt_top_mvp.sv
 ${CVA6_FLAT_DIR}/rtl/iteration_div_sqrt_mvp.sv
@@ -87,13 +87,6 @@ ${CVA6_FLAT_DIR}/rtl/popcount.sv
 ${CVA6_FLAT_DIR}/rtl/exp_backoff.sv
 ${CVA6_FLAT_DIR}/rtl/counter.sv
 ${CVA6_FLAT_DIR}/rtl/delta_counter.sv
-${CVA6_FLAT_DIR}/rtl/obi_atop_resolver.sv
-${CVA6_FLAT_DIR}/rtl/obi_demux.sv
-${CVA6_FLAT_DIR}/rtl/obi_err_sbr.sv
-${CVA6_FLAT_DIR}/rtl/obi_intf.sv
-${CVA6_FLAT_DIR}/rtl/obi_mux.sv
-${CVA6_FLAT_DIR}/rtl/obi_sram_shim.sv
-${CVA6_FLAT_DIR}/rtl/obi_xbar.sv
 ${CVA6_FLAT_DIR}/rtl/top_cva6.sv
 ${CVA6_FLAT_DIR}/rtl/cva6_top.sv
 ${CVA6_FLAT_DIR}/rtl/cva6.sv
@@ -124,7 +117,7 @@ ${CVA6_FLAT_DIR}/rtl/mult.sv
 ${CVA6_FLAT_DIR}/rtl/multiplier.sv
 ${CVA6_FLAT_DIR}/rtl/serdiv.sv
 ${CVA6_FLAT_DIR}/rtl/perf_counters.sv
-${CVA6_FLAT_DIR}/rtl/ariane_regfile_ff.sv
+${CVA6_FLAT_DIR}/rtl/ariane_regfile.sv
 ${CVA6_FLAT_DIR}/rtl/ariane_regfile_fpga.sv
 ${CVA6_FLAT_DIR}/rtl/scoreboard.sv
 ${CVA6_FLAT_DIR}/rtl/raw_checker.sv
@@ -199,7 +192,7 @@ ${CVA6_FLAT_DIR}/rtl/prim_secded_pkg.sv
 ${CVA6_FLAT_DIR}/rtl/hpdcache_mem_resp_demux.sv
 ${CVA6_FLAT_DIR}/rtl/hpdcache_mem_to_axi_read.sv
 ${CVA6_FLAT_DIR}/rtl/hpdcache_mem_to_axi_write.sv
-${CVA6_FLAT_DIR}/rtl/dummy_l15_pkg.sv
+${CVA6_FLAT_DIR}/rtl/l15_pkg.sv
 ${CVA6_FLAT_DIR}/rtl/hpdcache_to_l15.sv
 ${CVA6_FLAT_DIR}/rtl/hpdcache_l15_req_arbiter.sv
 ${CVA6_FLAT_DIR}/rtl/hpdcache_l15_resp_demux.sv

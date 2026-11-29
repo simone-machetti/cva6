@@ -19,11 +19,11 @@ module pmp
 ) (
     // Input
     input logic [CVA6Cfg.PLEN-1:0] addr_i,
-    input riscv::pmp_access_t access_type_i,
-    input riscv::priv_lvl_t priv_lvl_i,
+    input riscv_pkg::pmp_access_t access_type_i,
+    input riscv_pkg::priv_lvl_t priv_lvl_i,
     // Configuration
     input logic [avoid_neg(CVA6Cfg.NrPMPEntries-1):0][CVA6Cfg.PLEN-3:0] conf_addr_i,
-    input riscv::pmpcfg_t [avoid_neg(CVA6Cfg.NrPMPEntries-1):0] conf_i,
+    input riscv_pkg::pmpcfg_t [avoid_neg(CVA6Cfg.NrPMPEntries-1):0] conf_i,
     // Output
     output logic allow_o
 );
@@ -55,7 +55,7 @@ module pmp
         // the lowest-numbered matching entry decides, whether it is locked or not
         if (match[i]) begin
           // an unlocked entry does not restrict M mode
-          if (priv_lvl_i == riscv::PRIV_LVL_M && !conf_i[i].locked) allow_o = 1'b1;
+          if (priv_lvl_i == riscv_pkg::PRIV_LVL_M && !conf_i[i].locked) allow_o = 1'b1;
           // in S or U mode, or for a locked entry, the R/W/X bits apply
           else if ((access_type_i & conf_i[i].access_type) != access_type_i) allow_o = 1'b0;
           else allow_o = 1'b1;
@@ -64,7 +64,7 @@ module pmp
       end
       if (i == CVA6Cfg.NrPMPEntries) begin  // no PMP entry matched the address
         // allow all accesses from M-mode for no pmp match
-        if (priv_lvl_i == riscv::PRIV_LVL_M) allow_o = 1'b1;
+        if (priv_lvl_i == riscv_pkg::PRIV_LVL_M) allow_o = 1'b1;
         // disallow accesses for all other modes
         else
           allow_o = 1'b0;

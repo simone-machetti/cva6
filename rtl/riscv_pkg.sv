@@ -15,7 +15,7 @@
  * Description: Common RISC-V definitions.
  */
 
-package riscv;
+package riscv_pkg;
 
   // ----------------------
   // Import cva6 config from top_cva6_pkg

@@ -353,11 +353,11 @@ module instr_queue
       for (int unsigned i = 0; i < CVA6Cfg.INSTR_PER_FETCH; i++) begin
         if (idx_ds[0][i]) begin
           if (CVA6Cfg.NrPMPEntries != 0 && instr_data_out[i].ex == ariane_pkg::FE_INSTR_ACCESS_FAULT) begin
-            fetch_entry_o[0].ex.cause = riscv::INSTR_ACCESS_FAULT;
+            fetch_entry_o[0].ex.cause = riscv_pkg::INSTR_ACCESS_FAULT;
           end else if (CVA6Cfg.RVH && instr_data_out[i].ex == ariane_pkg::FE_INSTR_GUEST_PAGE_FAULT) begin
-            fetch_entry_o[0].ex.cause = riscv::INSTR_GUEST_PAGE_FAULT;
+            fetch_entry_o[0].ex.cause = riscv_pkg::INSTR_GUEST_PAGE_FAULT;
           end else begin
-            fetch_entry_o[0].ex.cause = riscv::INSTR_PAGE_FAULT;
+            fetch_entry_o[0].ex.cause = riscv_pkg::INSTR_PAGE_FAULT;
           end
           fetch_entry_o[0].instruction = instr_data_out[i].instr;
           fetch_entry_o[0].ex.valid = ((CVA6Cfg.MmuPresent || CVA6Cfg.NrPMPEntries !=0) && instr_data_out[i].ex != ariane_pkg::FE_NONE);
@@ -378,9 +378,9 @@ module instr_queue
         if (CVA6Cfg.SuperscalarEn) begin
           if (idx_ds[1][i]) begin
             if (instr_data_out[i].ex == ariane_pkg::FE_INSTR_ACCESS_FAULT) begin
-              fetch_entry_o[NID].ex.cause = riscv::INSTR_ACCESS_FAULT;
+              fetch_entry_o[NID].ex.cause = riscv_pkg::INSTR_ACCESS_FAULT;
             end else begin
-              fetch_entry_o[NID].ex.cause = riscv::INSTR_PAGE_FAULT;
+              fetch_entry_o[NID].ex.cause = riscv_pkg::INSTR_PAGE_FAULT;
             end
             fetch_entry_o[NID].instruction = instr_data_out[i].instr;
             fetch_entry_o[NID].ex.valid = instr_data_out[i].ex != ariane_pkg::FE_NONE;
@@ -411,9 +411,9 @@ module instr_queue
       fetch_entry_o[0].ex.valid = instr_data_out[0].ex != ariane_pkg::FE_NONE;
       fetch_entry_o[0].ex.timing = 1'b0;
       if (instr_data_out[0].ex == ariane_pkg::FE_INSTR_ACCESS_FAULT) begin
-        fetch_entry_o[0].ex.cause = riscv::INSTR_ACCESS_FAULT;
+        fetch_entry_o[0].ex.cause = riscv_pkg::INSTR_ACCESS_FAULT;
       end else begin
-        fetch_entry_o[0].ex.cause = riscv::INSTR_PAGE_FAULT;
+        fetch_entry_o[0].ex.cause = riscv_pkg::INSTR_PAGE_FAULT;
       end
       if (CVA6Cfg.TvalEn)
         fetch_entry_o[0].ex.tval = {{64 - CVA6Cfg.VLEN{1'b0}}, instr_data_out[0].ex_vaddr};

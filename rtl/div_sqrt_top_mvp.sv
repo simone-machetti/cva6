@@ -32,7 +32,7 @@
 //                 control for special cases                                  //
 ////////////////////////////////////////////////////////////////////////////////
 
-import defs_div_sqrt_mvp::*;
+import defs_div_sqrt_mvp_pkg::*;
 
 module div_sqrt_top_mvp
 

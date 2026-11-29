@@ -62,7 +62,7 @@ module macro_decoder #(
   logic [11:0] offset_reg, offset_q, offset_d;
   logic [31:0] instr_o_reg;
 
-  riscv::itype_t itype_inst;
+  riscv_pkg::itype_t itype_inst;
   assign instr_o = instr_o_reg;
 
   // Size of a saved register: the stack slots are 4 bytes apart on RV32 and
@@ -73,10 +73,10 @@ module macro_decoder #(
 
   // Store and load of a saved register at sp + offset.
   function automatic logic [31:0] st_sp(logic [4:0] rs2, logic [11:0] offset);
-    return {offset[11:5], rs2, 5'h2, MEM_FUNCT3, offset[4:0], riscv::OpcodeStore};
+    return {offset[11:5], rs2, 5'h2, MEM_FUNCT3, offset[4:0], riscv_pkg::OpcodeStore};
   endfunction
   function automatic logic [31:0] ld_sp(logic [4:0] rd, logic [11:0] offset);
-    return {offset, 5'h2, MEM_FUNCT3, rd, riscv::OpcodeLoad};
+    return {offset, 5'h2, MEM_FUNCT3, rd, riscv_pkg::OpcodeLoad};
   endfunction
   always_comb begin
     illegal_instr_o            = 1'b0;
@@ -348,7 +348,7 @@ module macro_decoder #(
             fetch_stall_o = 1;
             is_double_rd_macro_instr_o = 1;
             // addi xreg1, a0, 0
-            instr_o_reg = {12'h0, 5'hA, 3'h0, xreg1, riscv::OpcodeOpImm};
+            instr_o_reg = {12'h0, 5'hA, 3'h0, xreg1, riscv_pkg::OpcodeOpImm};
             if (issue_ack_i) begin
               state_d = MOVE;
             end
@@ -358,7 +358,7 @@ module macro_decoder #(
             fetch_stall_o = 1;
             is_double_rd_macro_instr_o = 1;
             // addi a0, xreg1, 0
-            instr_o_reg = {12'h0, xreg1, 3'h0, 5'hA, riscv::OpcodeOpImm};
+            instr_o_reg = {12'h0, xreg1, 3'h0, 5'hA, riscv_pkg::OpcodeOpImm};
             if (issue_ack_i) begin
               state_d = MOVE;
             end
@@ -503,7 +503,7 @@ module macro_decoder #(
           MVSA01: begin
             if (issue_ack_i) begin
               // addi xreg2, a1, 0
-              instr_o_reg = {12'h0, 5'hB, 3'h0, xreg2, riscv::OpcodeOpImm};
+              instr_o_reg = {12'h0, 5'hB, 3'h0, xreg2, riscv_pkg::OpcodeOpImm};
               fetch_stall_o = 0;
               is_last_macro_instr_o = 1;
               is_double_rd_macro_instr_o = 1;
@@ -513,7 +513,7 @@ module macro_decoder #(
           MVA01S: begin
             if (issue_ack_i) begin
               // addi a1, xreg2, 0
-              instr_o_reg = {12'h0, xreg2, 3'h0, 5'hB, riscv::OpcodeOpImm};
+              instr_o_reg = {12'h0, xreg2, 3'h0, 5'hB, riscv_pkg::OpcodeOpImm};
               fetch_stall_o = 0;
               is_last_macro_instr_o = 1;
               is_double_rd_macro_instr_o = 1;
@@ -530,11 +530,11 @@ module macro_decoder #(
       PUSH_ADDI: begin
         if (issue_ack_i && is_macro_instr_i && macro_instr_type == PUSH) begin
           // addi sp, sp, -stack_adj
-          instr_o_reg = {itype_inst.imm, 5'h2, 3'h0, 5'h2, riscv::OpcodeOpImm};
+          instr_o_reg = {itype_inst.imm, 5'h2, 3'h0, 5'h2, riscv_pkg::OpcodeOpImm};
         end else begin
           if (issue_ack_i) begin
             // addi sp, sp, stack_adj
-            instr_o_reg = {stack_adj, 5'h2, 3'h0, 5'h2, riscv::OpcodeOpImm};
+            instr_o_reg = {stack_adj, 5'h2, 3'h0, 5'h2, riscv_pkg::OpcodeOpImm};
           end
         end
         if (issue_ack_i && is_macro_instr_i && (macro_instr_type == POPRETZ || macro_instr_type == POPRET)) begin
@@ -581,14 +581,14 @@ module macro_decoder #(
         unique case (popretz_inst_q)
           2'b11: begin
             if (issue_ack_i) begin
-              instr_o_reg = {20'h0, 5'hA, riscv::OpcodeLui};  //lui a0, 0x0
+              instr_o_reg = {20'h0, 5'hA, riscv_pkg::OpcodeLui};  //lui a0, 0x0
               popretz_inst_d = popretz_inst_q - 1;
             end
             fetch_stall_o = 1;
           end
           2'b10: begin
             if (issue_ack_i) begin
-              instr_o_reg = {12'h0, 5'hA, 3'h0, 5'hA, riscv::OpcodeOpImm};  //addi a0, a0, 0x0
+              instr_o_reg = {12'h0, 5'hA, 3'h0, 5'hA, riscv_pkg::OpcodeOpImm};  //addi a0, a0, 0x0
               popretz_inst_d = popretz_inst_q - 1;
               state_d = PUSH_ADDI;
             end
@@ -596,7 +596,7 @@ module macro_decoder #(
           end
           2'b01: begin
             if (issue_ack_i) begin
-              instr_o_reg = {12'h0, 5'h1, 3'h0, 5'h0, riscv::OpcodeJalr};  //ret - jalr x0, x1, 0
+              instr_o_reg = {12'h0, 5'h1, 3'h0, 5'h0, riscv_pkg::OpcodeJalr};  //ret - jalr x0, x1, 0
               state_d = IDLE;
               fetch_stall_o = 0;
               is_last_macro_instr_o = 1;

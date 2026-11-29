@@ -94,13 +94,13 @@ module load_store_unit
     output fetch_arsp_t fetch_arsp_o,
 
     // Current privilege mode - CSR_REGFILE
-    input riscv::priv_lvl_t priv_lvl_i,
+    input riscv_pkg::priv_lvl_t priv_lvl_i,
     // Data Endian mode - CSR_REGFILE
     input logic mbe_i,
     // Current virtualization mode - CSR_REGFILE
     input logic v_i,
     // Privilege level at which load and stores should happen - CSR_REGFILE
-    input riscv::priv_lvl_t ld_st_priv_lvl_i,
+    input riscv_pkg::priv_lvl_t ld_st_priv_lvl_i,
     // Virtualization mode at which load and stores should happen - CSR_REGFILE
     input logic ld_st_v_i,
     // Instruction is a hyp load/store - CSR_REGFILE
@@ -162,7 +162,7 @@ module load_store_unit
     // TO_BE_COMPLETED - TO_BE_COMPLETED
     input logic dcache_wbuffer_not_ni_i,
     // PMP configuration - CSR_REGFILE
-    input riscv::pmpcfg_t [avoid_neg(CVA6Cfg.NrPMPEntries-1):0] pmpcfg_i,
+    input riscv_pkg::pmpcfg_t [avoid_neg(CVA6Cfg.NrPMPEntries-1):0] pmpcfg_i,
     // PMP address - CSR_REGFILE
     input logic [avoid_neg(CVA6Cfg.NrPMPEntries-1):0][CVA6Cfg.PLEN-3:0] pmpaddr_i,
 
@@ -704,7 +704,7 @@ module load_store_unit
     if (data_misaligned) begin
       case (lsu_ctrl.fu)
         LOAD: begin
-          misaligned_exception.cause = riscv::LD_ADDR_MISALIGNED;
+          misaligned_exception.cause = riscv_pkg::LD_ADDR_MISALIGNED;
           misaligned_exception.valid = 1'b1;
           if (CVA6Cfg.TvalEn)
             misaligned_exception.tval = {{CVA6Cfg.XLEN - CVA6Cfg.VLEN{1'b0}}, lsu_ctrl.vaddr};
@@ -716,7 +716,7 @@ module load_store_unit
         end
         STORE: begin
 
-          misaligned_exception.cause = riscv::ST_ADDR_MISALIGNED;
+          misaligned_exception.cause = riscv_pkg::ST_ADDR_MISALIGNED;
           misaligned_exception.valid = 1'b1;
           if (CVA6Cfg.TvalEn)
             misaligned_exception.tval = {{CVA6Cfg.XLEN - CVA6Cfg.VLEN{1'b0}}, lsu_ctrl.vaddr};
@@ -734,7 +734,7 @@ module load_store_unit
 
       case (lsu_ctrl.fu)
         LOAD: begin
-          misaligned_exception.cause = riscv::LOAD_PAGE_FAULT;
+          misaligned_exception.cause = riscv_pkg::LOAD_PAGE_FAULT;
           misaligned_exception.valid = 1'b1;
           if (CVA6Cfg.TvalEn)
             misaligned_exception.tval = {{CVA6Cfg.XLEN - CVA6Cfg.VLEN{1'b0}}, lsu_ctrl.vaddr};
@@ -745,7 +745,7 @@ module load_store_unit
           end
         end
         STORE: begin
-          misaligned_exception.cause = riscv::STORE_PAGE_FAULT;
+          misaligned_exception.cause = riscv_pkg::STORE_PAGE_FAULT;
           misaligned_exception.valid = 1'b1;
           if (CVA6Cfg.TvalEn)
             misaligned_exception.tval = {{CVA6Cfg.XLEN - CVA6Cfg.VLEN{1'b0}}, lsu_ctrl.vaddr};
@@ -763,7 +763,7 @@ module load_store_unit
 
       case (lsu_ctrl.fu)
         LOAD: begin
-          misaligned_exception.cause = riscv::LOAD_GUEST_PAGE_FAULT;
+          misaligned_exception.cause = riscv_pkg::LOAD_GUEST_PAGE_FAULT;
           misaligned_exception.valid = 1'b1;
           if (CVA6Cfg.TvalEn)
             misaligned_exception.tval = {{CVA6Cfg.XLEN - CVA6Cfg.VLEN{1'b0}}, lsu_ctrl.vaddr};
@@ -774,7 +774,7 @@ module load_store_unit
           end
         end
         STORE: begin
-          misaligned_exception.cause = riscv::STORE_GUEST_PAGE_FAULT;
+          misaligned_exception.cause = riscv_pkg::STORE_GUEST_PAGE_FAULT;
           misaligned_exception.valid = 1'b1;
           if (CVA6Cfg.TvalEn)
             misaligned_exception.tval = {{CVA6Cfg.XLEN - CVA6Cfg.VLEN{1'b0}}, lsu_ctrl.vaddr};

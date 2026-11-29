@@ -297,7 +297,7 @@ module cva6_pipeline
   // Global Signals
   // Signals connecting more than one module
   // ------------------------------------------
-  riscv::priv_lvl_t                               priv_lvl;
+  riscv_pkg::priv_lvl_t                               priv_lvl;
   logic                                           mbe;  // data endianness of the processor
   logic                                           v;
   exception_t                                     ex_commit;  // exception from commit stage
@@ -457,15 +457,15 @@ module cva6_pipeline
   // CSR <-> *
   // --------------
   logic [4:0] fflags_csr_commit;
-  riscv::xs_t fs;
-  riscv::xs_t vfs;
+  riscv_pkg::xs_t fs;
+  riscv_pkg::xs_t vfs;
   logic [2:0] frm_csr_id_issue_ex;
   logic [6:0] fprec_csr_ex;
   logic enable_translation_csr_ex;
   logic enable_g_translation_csr_ex;
   logic en_ld_st_translation_csr_ex;
   logic en_ld_st_g_translation_csr_ex;
-  riscv::priv_lvl_t ld_st_priv_lvl_csr_ex;
+  riscv_pkg::priv_lvl_t ld_st_priv_lvl_csr_ex;
   logic ld_st_v_csr_ex;
   logic sum_csr_ex;
   logic vs_sum_csr_ex;
@@ -487,7 +487,7 @@ module cva6_pipeline
   logic vtw_csr_id;
   logic tsr_csr_id;
   logic hu;
-  riscv::cbie_t mcbie, scbie, hcbie;
+  riscv_pkg::cbie_t mcbie, scbie, hcbie;
   logic mcbcfe, scbcfe, hcbcfe;
   irq_ctrl_t irq_ctrl_csr_id;
   logic dcache_en_csr_nbdcache;
@@ -495,7 +495,7 @@ module cva6_pipeline
   logic icache_en_csr;
   logic debug_mode;
   logic single_step_csr_commit;
-  riscv::pmpcfg_t [avoid_neg(CVA6Cfg.NrPMPEntries-1):0] pmpcfg;
+  riscv_pkg::pmpcfg_t [avoid_neg(CVA6Cfg.NrPMPEntries-1):0] pmpcfg;
   logic [avoid_neg(CVA6Cfg.NrPMPEntries-1):0][CVA6Cfg.PLEN-3:0] pmpaddr;
   logic [31:0] mcountinhibit_csr_perf;
   //jvt
@@ -1424,9 +1424,9 @@ CVA6Cfg.NrCommitPorts
       if (CVA6Cfg.DebugEn && debug_mode) mode = "D";
       else begin
         case (priv_lvl)
-          riscv::PRIV_LVL_M: mode = "M";
-          riscv::PRIV_LVL_S: if (CVA6Cfg.RVS) mode = "S";
-          riscv::PRIV_LVL_U: mode = "U";
+          riscv_pkg::PRIV_LVL_M: mode = "M";
+          riscv_pkg::PRIV_LVL_S: if (CVA6Cfg.RVS) mode = "S";
+          riscv_pkg::PRIV_LVL_U: mode = "U";
           default: ;  // Do nothing
         endcase
       end

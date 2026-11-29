@@ -61,15 +61,15 @@ module decoder
     // Interrupt control status - CSR_REGFILE
     input irq_ctrl_t irq_ctrl_i,
     // Current privilege level - CSR_REGFILE
-    input riscv::priv_lvl_t priv_lvl_i,
+    input riscv_pkg::priv_lvl_t priv_lvl_i,
     // Current virtualization mode - CSR_REGFILE
     input logic v_i,
     // Is debug mode - CSR_REGFILE
     input logic debug_mode_i,
     // Floating point extension status - CSR_REGFILE
-    input riscv::xs_t fs_i,
+    input riscv_pkg::xs_t fs_i,
     // Virtual floating point extension status - CSR_REGFILE
-    input riscv::xs_t vfs_i,
+    input riscv_pkg::xs_t vfs_i,
     // Floating-point dynamic rounding mode - CSR_REGFILE
     input logic [2:0] frm_i,
     // Trap virtual memory - CSR_REGFILE
@@ -83,11 +83,11 @@ module decoder
     // Hypervisor user mode - CSR_REGFILE
     input logic hu_i,
     // machine-mode cache block invalidate enable - CSR_REGFILE
-    input riscv::cbie_t mcbie_i,
+    input riscv_pkg::cbie_t mcbie_i,
     // supervisor-mode cache block invalidate enable - CSR_REGFILE
-    input riscv::cbie_t scbie_i,
+    input riscv_pkg::cbie_t scbie_i,
     // hypervisor-mode cache block invalidate enable - CSR_REGFILE
-    input riscv::cbie_t hcbie_i,
+    input riscv_pkg::cbie_t hcbie_i,
     // machine-mode clean/flush cache block invalidate enable - CSR_REGFILE
     input logic mcbcfe_i,
     // supervisor-mode clean/flush cache block invalidate enable - CSR_REGFILE
@@ -112,8 +112,8 @@ module decoder
   logic ebreak;
   // this instruction needs floating-point rounding-mode verification
   logic check_fprm;
-  riscv::instruction_t instr;
-  assign instr = riscv::instruction_t'(instruction_i);
+  riscv_pkg::instruction_t instr;
+  assign instr = riscv_pkg::instruction_t'(instruction_i);
   // transformed instruction
   logic [31:0] tinst;
   // --------------------
@@ -167,7 +167,7 @@ module decoder
 
     if (~ex_i.valid) begin
       case (instr.rtype.opcode)
-        riscv::OpcodeSystem: begin
+        riscv_pkg::OpcodeSystem: begin
           instruction_o.fu = CSR;
           instruction_o.rs1 = instr.itype.rs1;
           instruction_o.rs2 = instr.rtype.rs2;   //IMPROVEMENT: needs to be checked if better way is available
@@ -195,7 +195,7 @@ module decoder
                     instruction_o.op = ariane_pkg::SRET;
                     // check privilege level, SRET can only be executed in S and M mode
                     // we'll just decode an illegal instruction if we are in the wrong privilege level
-                    if (CVA6Cfg.RVU && priv_lvl_i == riscv::PRIV_LVL_U) begin
+                    if (CVA6Cfg.RVU && priv_lvl_i == riscv_pkg::PRIV_LVL_U) begin
                       if (CVA6Cfg.RVH && v_i) begin
                         virtual_illegal_instr = 1'b1;
                       end else begin
@@ -205,7 +205,7 @@ module decoder
                       instruction_o.op = ariane_pkg::ADD;
                     end
                     // if we are in S-Mode and Trap SRET (tsr) is set -> trap on illegal instruction
-                    if (priv_lvl_i == riscv::PRIV_LVL_S && tsr_i) begin
+                    if (priv_lvl_i == riscv_pkg::PRIV_LVL_S && tsr_i) begin
                       if (CVA6Cfg.RVH && v_i) begin
                         virtual_illegal_instr = 1'b1;
                       end else begin
@@ -224,7 +224,7 @@ module decoder
                   instruction_o.op = ariane_pkg::MRET;
                   // check privilege level, MRET can only be executed in M mode
                   // otherwise we decode an illegal instruction
-                  if ((CVA6Cfg.RVS && priv_lvl_i == riscv::PRIV_LVL_S) || (CVA6Cfg.RVU && priv_lvl_i == riscv::PRIV_LVL_U))
+                  if ((CVA6Cfg.RVS && priv_lvl_i == riscv_pkg::PRIV_LVL_S) || (CVA6Cfg.RVU && priv_lvl_i == riscv_pkg::PRIV_LVL_U))
                     illegal_instr = 1'b1;
                 end
                 // DRET
@@ -242,16 +242,16 @@ module decoder
                   instruction_o.op = ariane_pkg::WFI;
                   // if timeout wait is set, trap on an illegal instruction in S Mode
                   // (after 0 cycles timeout)
-                  if (CVA6Cfg.RVS && priv_lvl_i == riscv::PRIV_LVL_S && tw_i) begin
+                  if (CVA6Cfg.RVS && priv_lvl_i == riscv_pkg::PRIV_LVL_S && tw_i) begin
                     illegal_instr = 1'b1;
                     instruction_o.op = ariane_pkg::ADD;
                   end
-                  if (CVA6Cfg.RVH && priv_lvl_i == riscv::PRIV_LVL_S && v_i && vtw_i && !tw_i) begin
+                  if (CVA6Cfg.RVH && priv_lvl_i == riscv_pkg::PRIV_LVL_S && v_i && vtw_i && !tw_i) begin
                     virtual_illegal_instr = 1'b1;
                     instruction_o.op = ariane_pkg::ADD;
                   end
                   // we don't support U mode interrupts so WFI is illegal in this context
-                  if (CVA6Cfg.RVU && priv_lvl_i == riscv::PRIV_LVL_U) begin
+                  if (CVA6Cfg.RVU && priv_lvl_i == riscv_pkg::PRIV_LVL_U) begin
                     if (CVA6Cfg.RVH && v_i) virtual_illegal_instr = 1'b1;
                     else illegal_instr = 1'b1;
                     instruction_o.op = ariane_pkg::ADD;
@@ -265,13 +265,13 @@ module decoder
                     // otherwise decode an illegal instruction
                     if (CVA6Cfg.RVH && v_i) begin
                       illegal_instr = (instr.itype.rd == '0) ? illegal_instr : 1'b1;
-                      virtual_illegal_instr = (priv_lvl_i == riscv::PRIV_LVL_S) ? 1'b0 : 1'b1;
+                      virtual_illegal_instr = (priv_lvl_i == riscv_pkg::PRIV_LVL_S) ? 1'b0 : 1'b1;
                     end else begin
-                      illegal_instr    = (CVA6Cfg.RVS && (priv_lvl_i inside {riscv::PRIV_LVL_M, riscv::PRIV_LVL_S}) && instr.itype.rd == '0) ? 1'b0 : 1'b1;
+                      illegal_instr    = (CVA6Cfg.RVS && (priv_lvl_i inside {riscv_pkg::PRIV_LVL_M, riscv_pkg::PRIV_LVL_S}) && instr.itype.rd == '0) ? 1'b0 : 1'b1;
                     end
                     instruction_o.op = ariane_pkg::SFENCE_VMA;
                     // check TVM flag and intercept SFENCE.VMA call if necessary
-                    if (CVA6Cfg.RVS && priv_lvl_i == riscv::PRIV_LVL_S && tvm_i) begin
+                    if (CVA6Cfg.RVS && priv_lvl_i == riscv_pkg::PRIV_LVL_S && tvm_i) begin
                       if (CVA6Cfg.RVH && v_i) virtual_illegal_instr = 1'b1;
                       else illegal_instr = 1'b1;
                     end
@@ -282,7 +282,7 @@ module decoder
                       if (v_i) begin
                         virtual_illegal_instr = 1'b1;
                       end else begin
-                        illegal_instr    = ((priv_lvl_i inside {riscv::PRIV_LVL_M, riscv::PRIV_LVL_S}) && instr.itype.rd == '0) ? 1'b0 : 1'b1;
+                        illegal_instr    = ((priv_lvl_i inside {riscv_pkg::PRIV_LVL_M, riscv_pkg::PRIV_LVL_S}) && instr.itype.rd == '0) ? 1'b0 : 1'b1;
                       end
                       instruction_o.op = ariane_pkg::HFENCE_VVMA;
                     end else if (instr.instr[31:25] == 7'b110001) begin
@@ -291,11 +291,11 @@ module decoder
                       if (v_i) begin
                         virtual_illegal_instr = 1'b1;
                       end else begin
-                        illegal_instr    = ((priv_lvl_i inside {riscv::PRIV_LVL_M, riscv::PRIV_LVL_S}) && instr.itype.rd == '0) ? 1'b0 : 1'b1;
+                        illegal_instr    = ((priv_lvl_i inside {riscv_pkg::PRIV_LVL_M, riscv_pkg::PRIV_LVL_S}) && instr.itype.rd == '0) ? 1'b0 : 1'b1;
                       end
                       instruction_o.op = ariane_pkg::HFENCE_GVMA;
                       // check TVM flag and intercept HFENCE.GVMA call if necessary
-                      if (priv_lvl_i == riscv::PRIV_LVL_S && !v_i && tvm_i) illegal_instr = 1'b1;
+                      if (priv_lvl_i == riscv_pkg::PRIV_LVL_S && !v_i && tvm_i) illegal_instr = 1'b1;
                     end else begin
                       illegal_instr = 1'b1;
                     end
@@ -323,7 +323,7 @@ module decoder
                 // Hypervisor load/store instructions when V=1 cause virtual instruction
                 if (v_i) virtual_illegal_instr = 1'b1;
                 // Hypervisor load/store instructions in U-mode when hstatus.HU=0 cause an illegal instruction trap.
-                else if (!hu_i && priv_lvl_i == riscv::PRIV_LVL_U) illegal_instr = 1'b1;
+                else if (!hu_i && priv_lvl_i == riscv_pkg::PRIV_LVL_U) illegal_instr = 1'b1;
                 unique case (instr.rtype.funct7)
                   7'b011_0000: begin
                     if (instr.rtype.rs2 == 5'b0) begin
@@ -437,7 +437,7 @@ module decoder
           endcase
         end
         // Memory ordering instructions
-        riscv::OpcodeMiscMem: begin
+        riscv_pkg::OpcodeMiscMem: begin
           instruction_o.fu  = CSR;
           instruction_o.rs1 = '0;
           instruction_o.rs2 = '0;
@@ -478,32 +478,32 @@ module decoder
                   // virtualization state, not hu: menvcfg governs everything
                   // below M, senvcfg the non-virtual U-mode, and henvcfg plus
                   // senvcfg the virtual modes.
-                  if ((priv_lvl_i != riscv::PRIV_LVL_M &&
-                       mcbie_i == riscv::CBIE_ILLEGAL) ||
+                  if ((priv_lvl_i != riscv_pkg::PRIV_LVL_M &&
+                       mcbie_i == riscv_pkg::CBIE_ILLEGAL) ||
                       (!v_i && CVA6Cfg.RVU &&
-                       priv_lvl_i == riscv::PRIV_LVL_U &&
-                       scbie_i == riscv::CBIE_ILLEGAL)) begin
+                       priv_lvl_i == riscv_pkg::PRIV_LVL_U &&
+                       scbie_i == riscv_pkg::CBIE_ILLEGAL)) begin
                     illegal_instr = 1'b1;
                   end else if (
                       CVA6Cfg.RVH && v_i &&
-                      ((priv_lvl_i == riscv::PRIV_LVL_S &&
-                        hcbie_i == riscv::CBIE_ILLEGAL) ||
-                       (priv_lvl_i == riscv::PRIV_LVL_U &&
-                        (hcbie_i == riscv::CBIE_ILLEGAL ||
-                         scbie_i == riscv::CBIE_ILLEGAL)))) begin
+                      ((priv_lvl_i == riscv_pkg::PRIV_LVL_S &&
+                        hcbie_i == riscv_pkg::CBIE_ILLEGAL) ||
+                       (priv_lvl_i == riscv_pkg::PRIV_LVL_U &&
+                        (hcbie_i == riscv_pkg::CBIE_ILLEGAL ||
+                         scbie_i == riscv_pkg::CBIE_ILLEGAL)))) begin
                     virtual_illegal_instr = 1'b1;
                   end else if (
-                      (priv_lvl_i != riscv::PRIV_LVL_M &&
-                       mcbie_i == riscv::CBIE_FLUSH) ||
+                      (priv_lvl_i != riscv_pkg::PRIV_LVL_M &&
+                       mcbie_i == riscv_pkg::CBIE_FLUSH) ||
                       (!v_i && CVA6Cfg.RVU &&
-                       priv_lvl_i == riscv::PRIV_LVL_U &&
-                       scbie_i == riscv::CBIE_FLUSH) ||
+                       priv_lvl_i == riscv_pkg::PRIV_LVL_U &&
+                       scbie_i == riscv_pkg::CBIE_FLUSH) ||
                       (CVA6Cfg.RVH && v_i &&
-                       ((priv_lvl_i == riscv::PRIV_LVL_S &&
-                         hcbie_i == riscv::CBIE_FLUSH) ||
-                        (priv_lvl_i == riscv::PRIV_LVL_U &&
-                         (hcbie_i == riscv::CBIE_FLUSH ||
-                          scbie_i == riscv::CBIE_FLUSH))))) begin
+                       ((priv_lvl_i == riscv_pkg::PRIV_LVL_S &&
+                         hcbie_i == riscv_pkg::CBIE_FLUSH) ||
+                        (priv_lvl_i == riscv_pkg::PRIV_LVL_U &&
+                         (hcbie_i == riscv_pkg::CBIE_FLUSH ||
+                          scbie_i == riscv_pkg::CBIE_FLUSH))))) begin
                     instruction_o.op = ariane_pkg::CBO_FLUSH;
                   end
                   // otherwise: normal invalidate
@@ -515,14 +515,14 @@ module decoder
                 if ((instruction_o.op inside {
                       ariane_pkg::CBO_CLEAN, ariane_pkg::CBO_FLUSH
                     }) && instr.itype.imm != 12'b000000000000) begin
-                  if ((priv_lvl_i != riscv::PRIV_LVL_M && !mcbcfe_i) ||
+                  if ((priv_lvl_i != riscv_pkg::PRIV_LVL_M && !mcbcfe_i) ||
                       (!v_i && CVA6Cfg.RVU &&
-                       priv_lvl_i == riscv::PRIV_LVL_U && !scbcfe_i)) begin
+                       priv_lvl_i == riscv_pkg::PRIV_LVL_U && !scbcfe_i)) begin
                     illegal_instr = 1'b1;
                   end else if (
                       CVA6Cfg.RVH && v_i &&
-                      ((priv_lvl_i == riscv::PRIV_LVL_S && !hcbcfe_i) ||
-                       (priv_lvl_i == riscv::PRIV_LVL_U &&
+                      ((priv_lvl_i == riscv_pkg::PRIV_LVL_S && !hcbcfe_i) ||
+                       (priv_lvl_i == riscv_pkg::PRIV_LVL_U &&
                         !(hcbcfe_i && scbcfe_i)))) begin
                     virtual_illegal_instr = 1'b1;
                   end
@@ -544,13 +544,13 @@ module decoder
         // --------------------------
         // Reg-Reg Operations
         // --------------------------
-        riscv::OpcodeOp: begin
+        riscv_pkg::OpcodeOp: begin
           // --------------------------------------------
           // Vectorial Floating-Point Reg-Reg Operations
           // --------------------------------------------
           if (!CVA6Cfg.ZKN && instr.rvftype.funct2 == 2'b10) begin  // Prefix 10 for all Xfvec ops
             // only generate decoder if FP extensions are enabled (static)
-            if (CVA6Cfg.FpPresent && CVA6Cfg.XFVec && fs_i != riscv::Off && ((CVA6Cfg.RVH && (!v_i || vfs_i != riscv::Off)) || !CVA6Cfg.RVH)) begin
+            if (CVA6Cfg.FpPresent && CVA6Cfg.XFVec && fs_i != riscv_pkg::Off && ((CVA6Cfg.RVH && (!v_i || vfs_i != riscv_pkg::Off)) || !CVA6Cfg.RVH)) begin
               automatic logic allow_replication;  // control honoring of replication flag
 
               instruction_o.fu  = FPU_VEC;  // Same unit, but sets 'vectorial' signal
@@ -1067,7 +1067,7 @@ module decoder
         // --------------------------
         // 32bit Reg-Reg Operations
         // --------------------------
-        riscv::OpcodeOp32: begin
+        riscv_pkg::OpcodeOp32: begin
           instruction_o.fu  = (instr.rtype.funct7 == 7'b000_0001) ? MULT : ALU;
           instruction_o.rs1 = instr.rtype.rs1;
           instruction_o.rs2 = instr.rtype.rs2;
@@ -1121,7 +1121,7 @@ module decoder
         // --------------------------------
         // Reg-Immediate Operations
         // --------------------------------
-        riscv::OpcodeOpImm: begin
+        riscv_pkg::OpcodeOpImm: begin
           instruction_o.fu = ALU;
           imm_select = IIMM;
           instruction_o.rs1 = instr.itype.rs1;
@@ -1237,7 +1237,7 @@ module decoder
         // --------------------------------
         // 32 bit Reg-Immediate Operations
         // --------------------------------
-        riscv::OpcodeOpImm32: begin
+        riscv_pkg::OpcodeOpImm32: begin
           instruction_o.fu = ALU;
           imm_select = IIMM;
           instruction_o.rs1 = instr.itype.rs1;
@@ -1286,7 +1286,7 @@ module decoder
         // --------------------------------
         // LSU
         // --------------------------------
-        riscv::OpcodeStore: begin
+        riscv_pkg::OpcodeStore: begin
           instruction_o.fu = STORE;
           imm_select = SIMM;
           instruction_o.rs1 = instr.stype.rs1;
@@ -1307,7 +1307,7 @@ module decoder
           end
         end
 
-        riscv::OpcodeLoad: begin
+        riscv_pkg::OpcodeLoad: begin
           instruction_o.fu = LOAD;
           imm_select = IIMM;
           instruction_o.rs1 = instr.itype.rs1;
@@ -1336,8 +1336,8 @@ module decoder
         // --------------------------------
         // Floating-Point Load/store
         // --------------------------------
-        riscv::OpcodeStoreFp: begin
-          if (CVA6Cfg.FpPresent && fs_i != riscv::Off && ((CVA6Cfg.RVH && (!v_i || vfs_i != riscv::Off)) || !CVA6Cfg.RVH)) begin // only generate decoder if FP extensions are enabled (static)
+        riscv_pkg::OpcodeStoreFp: begin
+          if (CVA6Cfg.FpPresent && fs_i != riscv_pkg::Off && ((CVA6Cfg.RVH && (!v_i || vfs_i != riscv_pkg::Off)) || !CVA6Cfg.RVH)) begin // only generate decoder if FP extensions are enabled (static)
             instruction_o.fu = STORE;
             imm_select = SIMM;
             instruction_o.rs1 = instr.stype.rs1;
@@ -1366,8 +1366,8 @@ module decoder
           end else illegal_instr = 1'b1;
         end
 
-        riscv::OpcodeLoadFp: begin
-          if (CVA6Cfg.FpPresent && fs_i != riscv::Off && ((CVA6Cfg.RVH && (!v_i || vfs_i != riscv::Off)) || !CVA6Cfg.RVH)) begin // only generate decoder if FP extensions are enabled (static)
+        riscv_pkg::OpcodeLoadFp: begin
+          if (CVA6Cfg.FpPresent && fs_i != riscv_pkg::Off && ((CVA6Cfg.RVH && (!v_i || vfs_i != riscv_pkg::Off)) || !CVA6Cfg.RVH)) begin // only generate decoder if FP extensions are enabled (static)
             instruction_o.fu = LOAD;
             imm_select = IIMM;
             instruction_o.rs1 = instr.itype.rs1;
@@ -1399,8 +1399,8 @@ module decoder
         // ----------------------------------
         // Floating-Point Reg-Reg Operations
         // ----------------------------------
-        riscv::OpcodeMadd, riscv::OpcodeMsub, riscv::OpcodeNmsub, riscv::OpcodeNmadd: begin
-          if (CVA6Cfg.FpPresent && fs_i != riscv::Off && ((CVA6Cfg.RVH && (!v_i || vfs_i != riscv::Off)) || !CVA6Cfg.RVH)) begin // only generate decoder if FP extensions are enabled (static)
+        riscv_pkg::OpcodeMadd, riscv_pkg::OpcodeMsub, riscv_pkg::OpcodeNmsub, riscv_pkg::OpcodeNmadd: begin
+          if (CVA6Cfg.FpPresent && fs_i != riscv_pkg::Off && ((CVA6Cfg.RVH && (!v_i || vfs_i != riscv_pkg::Off)) || !CVA6Cfg.RVH)) begin // only generate decoder if FP extensions are enabled (static)
             instruction_o.fu  = FPU;
             instruction_o.rs1 = instr.r4type.rs1;
             instruction_o.rs2 = instr.r4type.rs2;
@@ -1410,11 +1410,11 @@ module decoder
             // select the correct fused operation
             unique case (instr.r4type.opcode)
               default: instruction_o.op = ariane_pkg::FMADD;  // fmadd.fmt - FP Fused multiply-add
-              riscv::OpcodeMsub:
+              riscv_pkg::OpcodeMsub:
               instruction_o.op = ariane_pkg::FMSUB;  // fmsub.fmt - FP Fused multiply-subtract
-              riscv::OpcodeNmsub:
+              riscv_pkg::OpcodeNmsub:
               instruction_o.op = ariane_pkg::FNMSUB; // fnmsub.fmt - FP Negated fused multiply-subtract
-              riscv::OpcodeNmadd:
+              riscv_pkg::OpcodeNmadd:
               instruction_o.op = ariane_pkg::FNMADD;  // fnmadd.fmt - FP Negated fused multiply-add
             endcase
 
@@ -1454,8 +1454,8 @@ module decoder
           end
         end
 
-        riscv::OpcodeOpFp: begin
-          if (CVA6Cfg.FpPresent && fs_i != riscv::Off && ((CVA6Cfg.RVH && (!v_i || vfs_i != riscv::Off)) || !CVA6Cfg.RVH)) begin // only generate decoder if FP extensions are enabled (static)
+        riscv_pkg::OpcodeOpFp: begin
+          if (CVA6Cfg.FpPresent && fs_i != riscv_pkg::Off && ((CVA6Cfg.RVH && (!v_i || vfs_i != riscv_pkg::Off)) || !CVA6Cfg.RVH)) begin // only generate decoder if FP extensions are enabled (static)
             instruction_o.fu  = FPU;
             instruction_o.rs1 = instr.rftype.rs1;
             instruction_o.rs2 = instr.rftype.rs2;
@@ -1605,7 +1605,7 @@ module decoder
         // ----------------------------------
         // Atomic Operations
         // ----------------------------------
-        riscv::OpcodeAmo: begin
+        riscv_pkg::OpcodeAmo: begin
           // we are going to use the load unit for AMOs
           instruction_o.fu  = STORE;
           instruction_o.rs1 = instr.atype.rs1;
@@ -1672,7 +1672,7 @@ module decoder
         // --------------------------------
         // Control Flow Instructions
         // --------------------------------
-        riscv::OpcodeBranch: begin
+        riscv_pkg::OpcodeBranch: begin
           imm_select              = SBIMM;
           instruction_o.fu        = CTRL_FLOW;
           instruction_o.rs1       = instr.stype.rs1;
@@ -1694,7 +1694,7 @@ module decoder
           endcase
         end
         // Jump and link register
-        riscv::OpcodeJalr: begin
+        riscv_pkg::OpcodeJalr: begin
           instruction_o.fu        = CTRL_FLOW;
           instruction_o.op        = ariane_pkg::JALR;
           instruction_o.rs1       = instr.itype.rs1;
@@ -1705,21 +1705,21 @@ module decoder
           if (instr.itype.funct3 != 3'b0) illegal_instr = 1'b1;
         end
         // Jump and link
-        riscv::OpcodeJal: begin
+        riscv_pkg::OpcodeJal: begin
           instruction_o.fu        = CTRL_FLOW;
           imm_select              = JIMM;
           instruction_o.rd        = instr.utype.rd;
           is_control_flow_instr_o = 1'b1;
         end
 
-        riscv::OpcodeAuipc: begin
+        riscv_pkg::OpcodeAuipc: begin
           instruction_o.fu     = ALU;
           imm_select           = UIMM;
           instruction_o.use_pc = 1'b1;
           instruction_o.rd     = instr.utype.rd;
         end
 
-        riscv::OpcodeLui: begin
+        riscv_pkg::OpcodeLui: begin
           imm_select       = UIMM;
           instruction_o.fu = ALU;
           instruction_o.rd = instr.utype.rd;
@@ -1735,10 +1735,10 @@ module decoder
         instruction_o.rs2 = instr.r4type.rs2;
         instruction_o.rd = instr.r4type.rd;
         instruction_o.op = ariane_pkg::OFFLOAD;
-        imm_select             = instr.rtype.opcode == riscv::OpcodeMadd ||
-                                 instr.rtype.opcode == riscv::OpcodeMsub ||
-                                 instr.rtype.opcode == riscv::OpcodeNmadd ||
-                                 instr.rtype.opcode == riscv::OpcodeNmsub ? RS3 : MUX_RD_RS3;
+        imm_select             = instr.rtype.opcode == riscv_pkg::OpcodeMadd ||
+                                 instr.rtype.opcode == riscv_pkg::OpcodeMsub ||
+                                 instr.rtype.opcode == riscv_pkg::OpcodeNmadd ||
+                                 instr.rtype.opcode == riscv_pkg::OpcodeNmsub ? RS3 : MUX_RD_RS3;
       end
     end
   end
@@ -1835,16 +1835,16 @@ module decoder
   } interrupts_t;
 
   localparam interrupts_t INTERRUPTS = '{
-      S_SW: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv::IRQ_S_SOFT),
-      VS_SW: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv::IRQ_VS_SOFT),
-      M_SW: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv::IRQ_M_SOFT),
-      S_TIMER: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv::IRQ_S_TIMER),
-      VS_TIMER: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv::IRQ_VS_TIMER),
-      M_TIMER: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv::IRQ_M_TIMER),
-      S_EXT: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv::IRQ_S_EXT),
-      VS_EXT: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv::IRQ_VS_EXT),
-      M_EXT: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv::IRQ_M_EXT),
-      HS_EXT: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv::IRQ_HS_EXT)
+      S_SW: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv_pkg::IRQ_S_SOFT),
+      VS_SW: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv_pkg::IRQ_VS_SOFT),
+      M_SW: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv_pkg::IRQ_M_SOFT),
+      S_TIMER: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv_pkg::IRQ_S_TIMER),
+      VS_TIMER: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv_pkg::IRQ_VS_TIMER),
+      M_TIMER: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv_pkg::IRQ_M_TIMER),
+      S_EXT: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv_pkg::IRQ_S_EXT),
+      VS_EXT: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv_pkg::IRQ_VS_EXT),
+      M_EXT: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv_pkg::IRQ_M_EXT),
+      HS_EXT: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv_pkg::IRQ_HS_EXT)
   };
 
   logic [CVA6Cfg.XLEN-1:0] interrupt_cause;
@@ -1882,30 +1882,30 @@ module decoder
       if (illegal_instr || is_illegal_i) begin
         if (!CVA6Cfg.CvxifEn) instruction_o.ex.valid = 1'b1;
         // we decoded an illegal exception here
-        instruction_o.ex.cause = riscv::ILLEGAL_INSTR;
+        instruction_o.ex.cause = riscv_pkg::ILLEGAL_INSTR;
       end else if (CVA6Cfg.RVH && virtual_illegal_instr) begin
         instruction_o.ex.valid = 1'b1;
         // we decoded an virtual illegal exception here
-        instruction_o.ex.cause = riscv::VIRTUAL_INSTRUCTION;
+        instruction_o.ex.cause = riscv_pkg::VIRTUAL_INSTRUCTION;
         // we got an ecall, set the correct cause depending on the current privilege level
       end else if (ecall) begin
         // this exception is valid
         instruction_o.ex.valid = 1'b1;
         // depending on the privilege mode, set the appropriate cause
-        if (priv_lvl_i == riscv::PRIV_LVL_S && CVA6Cfg.RVS) begin
-          instruction_o.ex.cause = (CVA6Cfg.RVH && v_i) ? riscv::ENV_CALL_VSMODE : riscv::ENV_CALL_SMODE;
-        end else if (priv_lvl_i == riscv::PRIV_LVL_U && CVA6Cfg.RVU) begin
-          instruction_o.ex.cause = riscv::ENV_CALL_UMODE;
+        if (priv_lvl_i == riscv_pkg::PRIV_LVL_S && CVA6Cfg.RVS) begin
+          instruction_o.ex.cause = (CVA6Cfg.RVH && v_i) ? riscv_pkg::ENV_CALL_VSMODE : riscv_pkg::ENV_CALL_SMODE;
+        end else if (priv_lvl_i == riscv_pkg::PRIV_LVL_U && CVA6Cfg.RVU) begin
+          instruction_o.ex.cause = riscv_pkg::ENV_CALL_UMODE;
           // we are in M-mode
         end else begin
-          instruction_o.ex.cause = riscv::ENV_CALL_MMODE;
+          instruction_o.ex.cause = riscv_pkg::ENV_CALL_MMODE;
         end
         if (CVA6Cfg.TvalEn) instruction_o.ex.tval = '0;
       end else if (ebreak) begin
         // this exception is valid
         instruction_o.ex.valid = 1'b1;
         // set breakpoint cause
-        instruction_o.ex.cause = riscv::BREAKPOINT;
+        instruction_o.ex.cause = riscv_pkg::BREAKPOINT;
         // set gva bit
         if (CVA6Cfg.RVH) instruction_o.ex.gva = v_i;
         else instruction_o.ex.gva = 1'b0;
@@ -1921,50 +1921,50 @@ module decoder
     // for two privilege levels: Supervisor and Machine Mode
     // Virtual Supervisor Timer Interrupt
     if (CVA6Cfg.RVH) begin
-      if (irq_ctrl_i.mie[riscv::IRQ_VS_TIMER] && irq_ctrl_i.mip[riscv::IRQ_VS_TIMER]) begin
+      if (irq_ctrl_i.mie[riscv_pkg::IRQ_VS_TIMER] && irq_ctrl_i.mip[riscv_pkg::IRQ_VS_TIMER]) begin
         interrupt_cause = INTERRUPTS.VS_TIMER;
       end
       // Virtual Supervisor Software Interrupt
-      if (irq_ctrl_i.mie[riscv::IRQ_VS_SOFT] && irq_ctrl_i.mip[riscv::IRQ_VS_SOFT]) begin
+      if (irq_ctrl_i.mie[riscv_pkg::IRQ_VS_SOFT] && irq_ctrl_i.mip[riscv_pkg::IRQ_VS_SOFT]) begin
         interrupt_cause = INTERRUPTS.VS_SW;
       end
       // Virtual Supervisor External Interrupt
-      if (irq_ctrl_i.mie[riscv::IRQ_VS_EXT] && (irq_ctrl_i.mip[riscv::IRQ_VS_EXT])) begin
+      if (irq_ctrl_i.mie[riscv_pkg::IRQ_VS_EXT] && (irq_ctrl_i.mip[riscv_pkg::IRQ_VS_EXT])) begin
         interrupt_cause = INTERRUPTS.VS_EXT;
       end
       // Hypervisor Guest External Interrupts
-      if (irq_ctrl_i.mie[riscv::IRQ_HS_EXT] && irq_ctrl_i.mip[riscv::IRQ_HS_EXT]) begin
+      if (irq_ctrl_i.mie[riscv_pkg::IRQ_HS_EXT] && irq_ctrl_i.mip[riscv_pkg::IRQ_HS_EXT]) begin
         interrupt_cause = INTERRUPTS.HS_EXT;
       end
     end
     if (CVA6Cfg.RVS) begin
       // Supervisor Timer Interrupt
-      if (irq_ctrl_i.mie[riscv::IRQ_S_TIMER] && irq_ctrl_i.mip[riscv::IRQ_S_TIMER]) begin
+      if (irq_ctrl_i.mie[riscv_pkg::IRQ_S_TIMER] && irq_ctrl_i.mip[riscv_pkg::IRQ_S_TIMER]) begin
         interrupt_cause = INTERRUPTS.S_TIMER;
       end
       // Supervisor Software Interrupt
-      if (irq_ctrl_i.mie[riscv::IRQ_S_SOFT] && irq_ctrl_i.mip[riscv::IRQ_S_SOFT]) begin
+      if (irq_ctrl_i.mie[riscv_pkg::IRQ_S_SOFT] && irq_ctrl_i.mip[riscv_pkg::IRQ_S_SOFT]) begin
         interrupt_cause = INTERRUPTS.S_SW;
       end
       // Supervisor External Interrupt
       // The logical-OR of the software-writable bit and the signal from the external interrupt controller is
       // used to generate external interrupts to the supervisor
-      if (irq_ctrl_i.mie[riscv::IRQ_S_EXT] && (irq_ctrl_i.mip[riscv::IRQ_S_EXT] | irq_i[ariane_pkg::SupervisorIrq])) begin
+      if (irq_ctrl_i.mie[riscv_pkg::IRQ_S_EXT] && (irq_ctrl_i.mip[riscv_pkg::IRQ_S_EXT] | irq_i[ariane_pkg::SupervisorIrq])) begin
         interrupt_cause = INTERRUPTS.S_EXT;
       end
     end
     // Machine Timer Interrupt
-    if (irq_ctrl_i.mip[riscv::IRQ_M_TIMER] && irq_ctrl_i.mie[riscv::IRQ_M_TIMER]) begin
+    if (irq_ctrl_i.mip[riscv_pkg::IRQ_M_TIMER] && irq_ctrl_i.mie[riscv_pkg::IRQ_M_TIMER]) begin
       interrupt_cause = INTERRUPTS.M_TIMER;
     end
     if (CVA6Cfg.SoftwareInterruptEn) begin
       // Machine Mode Software Interrupt
-      if (irq_ctrl_i.mip[riscv::IRQ_M_SOFT] && irq_ctrl_i.mie[riscv::IRQ_M_SOFT]) begin
+      if (irq_ctrl_i.mip[riscv_pkg::IRQ_M_SOFT] && irq_ctrl_i.mie[riscv_pkg::IRQ_M_SOFT]) begin
         interrupt_cause = INTERRUPTS.M_SW;
       end
     end
     // Machine Mode External Interrupt
-    if (irq_ctrl_i.mip[riscv::IRQ_M_EXT] && irq_ctrl_i.mie[riscv::IRQ_M_EXT]) begin
+    if (irq_ctrl_i.mip[riscv_pkg::IRQ_M_EXT] && irq_ctrl_i.mie[riscv_pkg::IRQ_M_EXT]) begin
       interrupt_cause = INTERRUPTS.M_EXT;
     end
 
@@ -1975,21 +1975,21 @@ module decoder
       if (CVA6Cfg.RVS && irq_ctrl_i.mideleg[interrupt_cause[$clog2(CVA6Cfg.XLEN)-1:0]]) begin
         if (CVA6Cfg.RVH) begin : hyp_int_gen
           if (v_i && irq_ctrl_i.hideleg[interrupt_cause[$clog2(CVA6Cfg.XLEN)-1:0]]) begin
-            if ((irq_ctrl_i.sie && priv_lvl_i == riscv::PRIV_LVL_S) || priv_lvl_i == riscv::PRIV_LVL_U) begin
+            if ((irq_ctrl_i.sie && priv_lvl_i == riscv_pkg::PRIV_LVL_S) || priv_lvl_i == riscv_pkg::PRIV_LVL_U) begin
               instruction_o.ex.valid = 1'b1;
               instruction_o.ex.cause = interrupt_cause;
             end
           end else if (v_i && ~irq_ctrl_i.hideleg[interrupt_cause[$clog2(CVA6Cfg.XLEN)-1:0]]) begin
             instruction_o.ex.valid = 1'b1;
             instruction_o.ex.cause = interrupt_cause;
-          end else if (!v_i && ((irq_ctrl_i.sie && priv_lvl_i == riscv::PRIV_LVL_S) || priv_lvl_i == riscv::PRIV_LVL_U) && ~irq_ctrl_i.hideleg[interrupt_cause[$clog2(
+          end else if (!v_i && ((irq_ctrl_i.sie && priv_lvl_i == riscv_pkg::PRIV_LVL_S) || priv_lvl_i == riscv_pkg::PRIV_LVL_U) && ~irq_ctrl_i.hideleg[interrupt_cause[$clog2(
                   CVA6Cfg.XLEN
               )-1:0]]) begin
             instruction_o.ex.valid = 1'b1;
             instruction_o.ex.cause = interrupt_cause;
           end
         end else begin
-          if ((CVA6Cfg.RVS && irq_ctrl_i.sie && priv_lvl_i == riscv::PRIV_LVL_S) || (CVA6Cfg.RVU && priv_lvl_i == riscv::PRIV_LVL_U)) begin
+          if ((CVA6Cfg.RVS && irq_ctrl_i.sie && priv_lvl_i == riscv_pkg::PRIV_LVL_S) || (CVA6Cfg.RVU && priv_lvl_i == riscv_pkg::PRIV_LVL_U)) begin
             instruction_o.ex.valid = 1'b1;
             instruction_o.ex.cause = interrupt_cause;
           end
@@ -2003,7 +2003,7 @@ module decoder
     // a debug request has precedence over everything else
     if (CVA6Cfg.DebugEn && debug_req_i && !debug_mode_i) begin
       instruction_o.ex.valid = 1'b1;
-      instruction_o.ex.cause = riscv::DEBUG_REQUEST;
+      instruction_o.ex.cause = riscv_pkg::DEBUG_REQUEST;
     end
   end
 endmodule

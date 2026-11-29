@@ -32,12 +32,12 @@ module pmp_data_if
     output logic [CVA6Cfg.PLEN-1:0] lsu_paddr_o,  // translated address
     output exception_t lsu_exception_o,  // address translation threw an exception
     // General control signals
-    input riscv::priv_lvl_t priv_lvl_i,
+    input riscv_pkg::priv_lvl_t priv_lvl_i,
     input logic v_i,
-    input riscv::priv_lvl_t ld_st_priv_lvl_i,
+    input riscv_pkg::priv_lvl_t ld_st_priv_lvl_i,
     input logic ld_st_v_i,
     // PMP
-    input riscv::pmpcfg_t [avoid_neg(CVA6Cfg.NrPMPEntries-1):0] pmpcfg_i,
+    input riscv_pkg::pmpcfg_t [avoid_neg(CVA6Cfg.NrPMPEntries-1):0] pmpcfg_i,
     input logic [avoid_neg(CVA6Cfg.NrPMPEntries-1):0][CVA6Cfg.PLEN-3:0] pmpaddr_i
 );
   // virtual address causing the exception
@@ -48,7 +48,7 @@ module pmp_data_if
   logic data_allow_o;
 
   // Wires to PMP checks
-  riscv::pmp_access_t pmp_access_type;
+  riscv_pkg::pmp_access_t pmp_access_type;
 
   logic no_locked_data, no_locked_if;
 
@@ -85,9 +85,9 @@ module pmp_data_if
     // fault raised during the translation itself is unrelated and unaffected.
     if (icache_areq_i.fetch_valid) begin
       if (!(icache_areq_o.fetch_exception.cause inside
-            {riscv::INSTR_PAGE_FAULT, riscv::INSTR_GUEST_PAGE_FAULT})) begin
+            {riscv_pkg::INSTR_PAGE_FAULT, riscv_pkg::INSTR_GUEST_PAGE_FAULT})) begin
         if (!match_any_execute_region || !pmp_if_allow) begin
-          icache_areq_o.fetch_exception.cause = riscv::INSTR_ACCESS_FAULT;
+          icache_areq_o.fetch_exception.cause = riscv_pkg::INSTR_ACCESS_FAULT;
           icache_areq_o.fetch_exception.valid = 1'b1;
           // For exception, the virtual address is required for tval, if no MMU is
           // instantiated then it will be equal to physical address
@@ -111,7 +111,7 @@ module pmp_data_if
       .addr_i       (icache_areq_i.fetch_paddr),
       .priv_lvl_i   (priv_lvl_i),
       // we will always execute on the instruction fetch port
-      .access_type_i(riscv::ACCESS_EXEC),
+      .access_type_i(riscv_pkg::ACCESS_EXEC),
       // Configuration
       .conf_addr_i  (pmpaddr_i),
       .conf_i       (pmpcfg_i),
@@ -130,11 +130,11 @@ module pmp_data_if
     //  as readable; checking it as a plain load lets an execute-only region be
     //  read, and a no-execute one be fetched from.
     if (lsu_is_store_i) begin
-      pmp_access_type = riscv::ACCESS_WRITE;
+      pmp_access_type = riscv_pkg::ACCESS_WRITE;
     end else if (lsu_hlvx_inst_i) begin
-      pmp_access_type = riscv::pmp_access_t'(riscv::ACCESS_READ | riscv::ACCESS_EXEC);
+      pmp_access_type = riscv_pkg::pmp_access_t'(riscv_pkg::ACCESS_READ | riscv_pkg::ACCESS_EXEC);
     end else begin
-      pmp_access_type = riscv::ACCESS_READ;
+      pmp_access_type = riscv_pkg::ACCESS_READ;
     end
 
     // If translation is not enabled, check the paddr immediately against PMPs
@@ -142,7 +142,7 @@ module pmp_data_if
     // overwrite it (RISC-V privilege spec, simultaneous trap cause priority).
     if (lsu_valid_i && !data_allow_o &&
         !(lsu_exception_i.valid &&
-          (lsu_exception_i.cause inside {riscv::LD_ADDR_MISALIGNED, riscv::ST_ADDR_MISALIGNED}))) begin
+          (lsu_exception_i.cause inside {riscv_pkg::LD_ADDR_MISALIGNED, riscv_pkg::ST_ADDR_MISALIGNED}))) begin
       lsu_exception_o.valid = 1'b1;
 
       if (CVA6Cfg.TvalEn) begin
@@ -150,9 +150,9 @@ module pmp_data_if
       end
 
       if (lsu_is_store_i) begin
-        lsu_exception_o.cause = riscv::ST_ACCESS_FAULT;
+        lsu_exception_o.cause = riscv_pkg::ST_ACCESS_FAULT;
       end else begin
-        lsu_exception_o.cause = riscv::LD_ACCESS_FAULT;
+        lsu_exception_o.cause = riscv_pkg::LD_ACCESS_FAULT;
       end
       if (CVA6Cfg.RVH) begin
         lsu_exception_o.tval2 = '0;
@@ -184,10 +184,10 @@ module pmp_data_if
     if (~rst_ni) begin
       no_locked_data <= 1'b0;
     end else begin
-      if (ld_st_priv_lvl_i == riscv::PRIV_LVL_M) begin
+      if (ld_st_priv_lvl_i == riscv_pkg::PRIV_LVL_M) begin
         no_locked_data <= 1'b1;
         for (int i = 0; i < CVA6Cfg.NrPMPEntries; i++) begin
-          if (pmpcfg_i[i].locked && pmpcfg_i[i].addr_mode != riscv::OFF) begin
+          if (pmpcfg_i[i].locked && pmpcfg_i[i].addr_mode != riscv_pkg::OFF) begin
             no_locked_data <= no_locked_data & 1'b0;
           end else no_locked_data <= no_locked_data & 1'b1;
         end
@@ -200,10 +200,10 @@ module pmp_data_if
     if (~rst_ni) begin
       no_locked_if <= 1'b0;
     end else begin
-      if (priv_lvl_i == riscv::PRIV_LVL_M) begin
+      if (priv_lvl_i == riscv_pkg::PRIV_LVL_M) begin
         no_locked_if <= 1'b1;
         for (int i = 0; i < CVA6Cfg.NrPMPEntries; i++) begin
-          if (pmpcfg_i[i].locked && pmpcfg_i[i].addr_mode != riscv::OFF) begin
+          if (pmpcfg_i[i].locked && pmpcfg_i[i].addr_mode != riscv_pkg::OFF) begin
             no_locked_if <= no_locked_if & 1'b0;
           end else no_locked_if <= no_locked_if & 1'b1;
         end

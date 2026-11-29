@@ -226,9 +226,9 @@ module issue_read_operands
   logic is_alu_bypass;
   logic [1:0] use_alu2;
 
-  riscv::instruction_t [CVA6Cfg.NrIssuePorts-1:0] orig_instr;
+  riscv_pkg::instruction_t [CVA6Cfg.NrIssuePorts-1:0] orig_instr;
   for (genvar i = 0; i < CVA6Cfg.NrIssuePorts; i++) begin
-    assign orig_instr[i] = riscv::instruction_t'(orig_instr_i[i]);
+    assign orig_instr[i] = riscv_pkg::instruction_t'(orig_instr_i[i]);
   end
 
   // CVXIF Signals

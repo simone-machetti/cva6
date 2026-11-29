@@ -33,16 +33,16 @@ class ex_trace_item #(
     } interrupts_t;
 
     localparam interrupts_t INTERRUPTS = '{
-        S_SW: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv::IRQ_S_SOFT),
-        VS_SW: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv::IRQ_VS_SOFT),
-        M_SW: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv::IRQ_M_SOFT),
-        S_TIMER: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv::IRQ_S_TIMER),
-        VS_TIMER: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv::IRQ_VS_TIMER),
-        M_TIMER: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv::IRQ_M_TIMER),
-        S_EXT: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv::IRQ_S_EXT),
-        VS_EXT: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv::IRQ_VS_EXT),
-        M_EXT: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv::IRQ_M_EXT),
-        HS_EXT: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv::IRQ_HS_EXT)
+        S_SW: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv_pkg::IRQ_S_SOFT),
+        VS_SW: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv_pkg::IRQ_VS_SOFT),
+        M_SW: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv_pkg::IRQ_M_SOFT),
+        S_TIMER: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv_pkg::IRQ_S_TIMER),
+        VS_TIMER: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv_pkg::IRQ_VS_TIMER),
+        M_TIMER: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv_pkg::IRQ_M_TIMER),
+        S_EXT: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv_pkg::IRQ_S_EXT),
+        VS_EXT: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv_pkg::IRQ_VS_EXT),
+        M_EXT: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv_pkg::IRQ_M_EXT),
+        HS_EXT: (CVA6Cfg.XLEN'(1) << (CVA6Cfg.XLEN - 1)) | CVA6Cfg.XLEN'(riscv_pkg::IRQ_HS_EXT)
     };
 
     // contains a human readable form of the cause value
@@ -56,28 +56,28 @@ class ex_trace_item #(
         this.cause = cause;
 
         case (cause)
-            riscv::INSTR_ADDR_MISALIGNED: this.cause_s = "Instruction Address Misaligned";
-            riscv::INSTR_ACCESS_FAULT:    this.cause_s = "Instruction Access Fault";
-            riscv::ILLEGAL_INSTR:         this.cause_s = "Illegal Instruction";
-            riscv::BREAKPOINT:            this.cause_s = "Breakpoint";
-            riscv::LD_ADDR_MISALIGNED:    this.cause_s = "Load Address Misaligned";
-            riscv::LD_ACCESS_FAULT:       this.cause_s = "Load Access Fault";
-            riscv::ST_ADDR_MISALIGNED:    this.cause_s = "Store Address Misaligned";
-            riscv::ST_ACCESS_FAULT:       this.cause_s = "Store Access Fault";
-            riscv::ENV_CALL_UMODE:        this.cause_s = "Environment Call User Mode";
-            riscv::ENV_CALL_SMODE:        this.cause_s = "Environment Call Supervisor Mode";
-            riscv::ENV_CALL_MMODE:        this.cause_s = "Environment Call Machine Mode";
-            riscv::INSTR_PAGE_FAULT:      this.cause_s = "Instruction Page Fault";
-            riscv::LOAD_PAGE_FAULT:       this.cause_s = "Load Page Fault";
-            riscv::STORE_PAGE_FAULT:      this.cause_s = "Store Page Fault";
-            riscv::HARDWARE_ERROR:        this.cause_s = "Hardware Error";
+            riscv_pkg::INSTR_ADDR_MISALIGNED: this.cause_s = "Instruction Address Misaligned";
+            riscv_pkg::INSTR_ACCESS_FAULT:    this.cause_s = "Instruction Access Fault";
+            riscv_pkg::ILLEGAL_INSTR:         this.cause_s = "Illegal Instruction";
+            riscv_pkg::BREAKPOINT:            this.cause_s = "Breakpoint";
+            riscv_pkg::LD_ADDR_MISALIGNED:    this.cause_s = "Load Address Misaligned";
+            riscv_pkg::LD_ACCESS_FAULT:       this.cause_s = "Load Access Fault";
+            riscv_pkg::ST_ADDR_MISALIGNED:    this.cause_s = "Store Address Misaligned";
+            riscv_pkg::ST_ACCESS_FAULT:       this.cause_s = "Store Access Fault";
+            riscv_pkg::ENV_CALL_UMODE:        this.cause_s = "Environment Call User Mode";
+            riscv_pkg::ENV_CALL_SMODE:        this.cause_s = "Environment Call Supervisor Mode";
+            riscv_pkg::ENV_CALL_MMODE:        this.cause_s = "Environment Call Machine Mode";
+            riscv_pkg::INSTR_PAGE_FAULT:      this.cause_s = "Instruction Page Fault";
+            riscv_pkg::LOAD_PAGE_FAULT:       this.cause_s = "Load Page Fault";
+            riscv_pkg::STORE_PAGE_FAULT:      this.cause_s = "Store Page Fault";
+            riscv_pkg::HARDWARE_ERROR:        this.cause_s = "Hardware Error";
             INTERRUPTS.S_SW:              this.cause_s = "Supervisor Software Interrupt";
             INTERRUPTS.M_SW:              this.cause_s = "Machine Software Interrupt";
             INTERRUPTS.S_TIMER:           this.cause_s = "Supervisor Timer Interrupt";
             INTERRUPTS.M_TIMER:           this.cause_s = "Machine Timer Interrupt";
             INTERRUPTS.S_EXT:             this.cause_s = "Supervisor External Interrupt";
             INTERRUPTS.M_EXT:             this.cause_s = "Machine External Interrupt";
-            riscv::DEBUG_REQUEST:         this.cause_s = "Request Debug Mode";
+            riscv_pkg::DEBUG_REQUEST:         this.cause_s = "Request Debug Mode";
             default: this.cause_s = "Interrupt";
         endcase
 
@@ -90,9 +90,9 @@ class ex_trace_item #(
         s = $sformatf("Exception @%10t, PC: %h, Cause: %s", $time, this.pc, this.cause_s);
         // write out tval if it wasn't an environment call or interrupt, in that case the tval field has no meaning
         if (!(this.cause inside {
-                riscv::ENV_CALL_MMODE,
-                riscv::ENV_CALL_SMODE,
-                riscv::ENV_CALL_UMODE,
+                riscv_pkg::ENV_CALL_MMODE,
+                riscv_pkg::ENV_CALL_SMODE,
+                riscv_pkg::ENV_CALL_UMODE,
                 INTERRUPTS.S_SW,
                 INTERRUPTS.M_SW,
                 INTERRUPTS.S_TIMER,

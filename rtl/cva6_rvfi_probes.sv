@@ -42,7 +42,7 @@ module cva6_rvfi_probes
     input scoreboard_entry_t [CVA6Cfg.NrCommitPorts-1:0] commit_instr_i,
     input logic [CVA6Cfg.NrCommitPorts-1:0] commit_drop_i,
     input exception_t ex_commit_i,
-    input riscv::priv_lvl_t priv_lvl_i,
+    input riscv_pkg::priv_lvl_t priv_lvl_i,
 
     input lsu_ctrl_t                                               lsu_ctrl_i,
     input logic      [    CVA6Cfg.NrWbPorts-1:0][CVA6Cfg.XLEN-1:0] wbdata_i,
@@ -123,7 +123,7 @@ module cva6_rvfi_probes
     instr.branch_trans_id = flu_trans_id_ex_id_i;
 
     csr = csr_i;
-    csr.mip_q = csr_i.mip_q | ({{CVA6Cfg.XLEN - 1{1'b0}}, CVA6Cfg.RVS && irq_i[1]} << riscv::IRQ_S_EXT);
+    csr.mip_q = csr_i.mip_q | ({{CVA6Cfg.XLEN - 1{1'b0}}, CVA6Cfg.RVS && irq_i[1]} << riscv_pkg::IRQ_S_EXT);
 
   end
 

@@ -69,15 +69,15 @@ module csr_regfile
     // Output base of exception vector, correct CSR is output (mtvec, stvec) - FRONTEND
     output logic [CVA6Cfg.VLEN-1:0] trap_vector_base_o,
     // Current privilege level the CPU is in - EX_STAGE
-    output riscv::priv_lvl_t priv_lvl_o,
+    output riscv_pkg::priv_lvl_t priv_lvl_o,
     // Data Endian mode
     output logic mbe_o,
     // Current virtualization mode state the CPU is in - EX_STAGE
     output logic v_o,
     // Floating point extension status - ID_STAGE
-    output riscv::xs_t fs_o,
+    output riscv_pkg::xs_t fs_o,
     // Floating point extension virtual status - ID_STAGE
-    output riscv::xs_t vfs_o,
+    output riscv_pkg::xs_t vfs_o,
     // Floating-Point Occurred Exceptions - COMMIT_STAGE
     output logic [4:0] fflags_o,
     // Floating-Point Dynamic Rounding Mode - EX_STAGE
@@ -95,7 +95,7 @@ module csr_regfile
     // Enable G-Stage address translation for load and stores - EX_STAGE
     output logic en_ld_st_g_translation_o,
     // Privilege level at which load and stores should happen - EX_STAGE
-    output riscv::priv_lvl_t ld_st_priv_lvl_o,
+    output riscv_pkg::priv_lvl_t ld_st_priv_lvl_o,
     // Virtualization mode at which load and stores should happen - EX_STAGE
     output logic ld_st_v_o,
     // Current instruction is a Hypervisor Load/Store Instruction - EX_STAGE
@@ -121,11 +121,11 @@ module csr_regfile
     // TO_BE_COMPLETED - EX_STAGE
     output logic [CVA6Cfg.VMID_WIDTH-1:0] vmid_o,
     // machine-mode cache block invalidate enable - ID_STAGE
-    output riscv::cbie_t mcbie_o,
+    output riscv_pkg::cbie_t mcbie_o,
     // supervisor-mode cache block invalidate enable - ID_STAGE
-    output riscv::cbie_t scbie_o,
+    output riscv_pkg::cbie_t scbie_o,
     // hypervisor-mode cache block invalidate enable - ID_STAGE
-    output riscv::cbie_t hcbie_o,
+    output riscv_pkg::cbie_t hcbie_o,
     // machine-mode clean/flush cache block invalidate enable - ID_STAGE
     output logic mcbcfe_o,
     // supervisor-mode clean/flush cache block invalidate enable - ID_STAGE
@@ -181,7 +181,7 @@ module csr_regfile
     // TO_BE_COMPLETED - PERF_COUNTERS
     output logic perf_we_o,
     // PMP configuration containing pmpcfg for max 64 PMPs - EX_STAGE
-    output riscv::pmpcfg_t [avoid_neg(CVA6Cfg.NrPMPEntries-1):0] pmpcfg_o,
+    output riscv_pkg::pmpcfg_t [avoid_neg(CVA6Cfg.NrPMPEntries-1):0] pmpcfg_o,
     // PMP addresses - EX_STAGE
     output logic [avoid_neg(CVA6Cfg.NrPMPEntries-1):0][CVA6Cfg.PLEN-3:0] pmpaddr_o,
     // TO_BE_COMPLETED - PERF_COUNTERS
@@ -261,7 +261,7 @@ CVA6Cfg.NrCommitPorts
   logic virtual_read_access_exception, virtual_update_access_exception, virtual_privilege_violation;
   logic csr_we, csr_read;
   logic [CVA6Cfg.XLEN-1:0] csr_wdata, csr_rdata;
-  riscv::priv_lvl_t trap_to_priv_lvl;
+  riscv_pkg::priv_lvl_t trap_to_priv_lvl;
   logic             trap_to_v;
   // an ebreak that enters Debug Mode: dcsr.ebreak* is set for the current mode
   logic             ebreak_to_debug;
@@ -274,20 +274,20 @@ CVA6Cfg.NrCommitPorts
   logic dret;  // return from debug mode
   // CSR write causes us to mark the FPU state as dirty
   logic dirty_fp_state_csr;
-  riscv::mstatus_rv_t mstatus_q, mstatus_d;
-  riscv::hstatus_rv_t hstatus_q, hstatus_d;
-  riscv::mstatus_rv_t vsstatus_q, vsstatus_d;
+  riscv_pkg::mstatus_rv_t mstatus_q, mstatus_d;
+  riscv_pkg::hstatus_rv_t hstatus_q, hstatus_d;
+  riscv_pkg::mstatus_rv_t vsstatus_q, vsstatus_d;
   logic [CVA6Cfg.XLEN-1:0] mstatus_extended;
   logic [31:0] mstatush;
   logic [CVA6Cfg.XLEN-1:0] vsstatus_extended;
   satp_t satp_q, satp_d;
   satp_t vsatp_q, vsatp_d;
   hgatp_t hgatp_q, hgatp_d;
-  riscv::dcsr_t dcsr_q, dcsr_d;
-  riscv::csr_t csr_addr;
-  riscv::csr_t conv_csr_addr;
+  riscv_pkg::dcsr_t dcsr_q, dcsr_d;
+  riscv_pkg::csr_t csr_addr;
+  riscv_pkg::csr_t conv_csr_addr;
   // privilege level register
-  riscv::priv_lvl_t priv_lvl_d, priv_lvl_q;
+  riscv_pkg::priv_lvl_t priv_lvl_d, priv_lvl_q;
   logic v_q, v_d;  // virtualization mode
   // we are in debug
   logic debug_mode_q, debug_mode_d, debug_mode;
@@ -356,14 +356,14 @@ CVA6Cfg.NrCommitPorts
   logic [63:0] cycle_q, cycle_d;
   logic [63:0] instret_q, instret_d;
 
-  riscv::pmpcfg_t [63:0] pmpcfg_q, pmpcfg_d, pmpcfg_next;
+  riscv_pkg::pmpcfg_t [63:0] pmpcfg_q, pmpcfg_d, pmpcfg_next;
   logic [63:0][CVA6Cfg.PLEN-3:0] pmpaddr_q, pmpaddr_d, pmpaddr_next;
   logic [MHPMCounterNum+3-1:0] mcountinhibit_d, mcountinhibit_q;
 
   logic Vectored;
 
   // CBO enable flags from menvcfg/senvcfg/henvcfg
-  riscv::cbie_t mcbie_q, mcbie_d, scbie_q, scbie_d, hcbie_q, hcbie_d;
+  riscv_pkg::cbie_t mcbie_q, mcbie_d, scbie_q, scbie_d, hcbie_q, hcbie_d;
   logic mcbcfe_q, mcbcfe_d, scbcfe_q, scbcfe_d, hcbcfe_q, hcbcfe_d;
 
   localparam logic [CVA6Cfg.XLEN-1:0] IsaCode = (CVA6Cfg.XLEN'(CVA6Cfg.RVA) <<  0)                // A - Atomic Instructions extension
@@ -384,7 +384,7 @@ CVA6Cfg.NrCommitPorts
   assign pmpcfg_o  = pmpcfg_q[(CVA6Cfg.NrPMPEntries>0?CVA6Cfg.NrPMPEntries-1 : 0):0];
   assign pmpaddr_o = pmpaddr_q[(CVA6Cfg.NrPMPEntries>0?CVA6Cfg.NrPMPEntries-1 : 0):0];
 
-  riscv::fcsr_t fcsr_q, fcsr_d;
+  riscv_pkg::fcsr_t fcsr_q, fcsr_d;
   jvt_t jvt_q, jvt_d;
 
   // Trigger Module Registers
@@ -412,14 +412,14 @@ CVA6Cfg.NrCommitPorts
   logic satp_mode_is_sv;
 
   if (CVA6Cfg.RVH) begin
-    assign vsstatus_fs_is_off = v_q && (vsstatus_q.fs == riscv::Off);
+    assign vsstatus_fs_is_off = v_q && (vsstatus_q.fs == riscv_pkg::Off);
   end else begin
     assign vsstatus_fs_is_off = 1'b0;
   end
 
   if (CVA6Cfg.FpPresent) begin
     always_comb begin
-      if (!(mstatus_q.fs == riscv::Off || vsstatus_fs_is_off)) begin
+      if (!(mstatus_q.fs == riscv_pkg::Off || vsstatus_fs_is_off)) begin
         fp_csrs_usable = 1'b1;
       end else begin
         fp_csrs_usable = 1'b0;
@@ -431,7 +431,7 @@ CVA6Cfg.NrCommitPorts
 
   if (CVA6Cfg.DebugEn) begin
     assign debug_mode = debug_mode_q;
-    assign ex_cause_is_not_debug_request = ex_i.cause != riscv::DEBUG_REQUEST;
+    assign ex_cause_is_not_debug_request = ex_i.cause != riscv_pkg::DEBUG_REQUEST;
   end else begin
     assign debug_mode = 1'b0;
     assign ex_cause_is_not_debug_request = 1'b1;
@@ -446,16 +446,16 @@ CVA6Cfg.NrCommitPorts
   // ----------------
   // Assignments
   // ----------------
-  assign csr_addr = riscv::csr_t'(csr_addr_i);
+  assign csr_addr = riscv_pkg::csr_t'(csr_addr_i);
   // Entry offsets of the PMP configuration and address registers being accessed
   logic [11:0] pmpcfg_index, pmpaddr_index;
-  assign pmpcfg_index = csr_addr.address[11:0] - riscv::CSR_PMPCFG0;
-  assign pmpaddr_index = csr_addr.address[11:0] - riscv::CSR_PMPADDR0;
-  assign conv_csr_addr = (CVA6Cfg.RVH) ? riscv::convert_vs_access_csr(
-      (riscv::csr_t'(csr_addr_i)), v_q
+  assign pmpcfg_index = csr_addr.address[11:0] - riscv_pkg::CSR_PMPCFG0;
+  assign pmpaddr_index = csr_addr.address[11:0] - riscv_pkg::CSR_PMPADDR0;
+  assign conv_csr_addr = (CVA6Cfg.RVH) ? riscv_pkg::convert_vs_access_csr(
+      (riscv_pkg::csr_t'(csr_addr_i)), v_q
   ) : csr_addr;
   assign fs_o = mstatus_q.fs;
-  assign vfs_o = (CVA6Cfg.RVH) ? vsstatus_q.fs : riscv::Off;
+  assign vfs_o = (CVA6Cfg.RVH) ? vsstatus_q.fs : riscv_pkg::Off;
   // ----------------
   // CSR Read logic
   // ----------------
@@ -487,28 +487,28 @@ CVA6Cfg.NrCommitPorts
     perf_addr_o = csr_addr.address[11:0];
     if (csr_read) begin
       unique case (conv_csr_addr.address)
-        riscv::CSR_FFLAGS: begin
+        riscv_pkg::CSR_FFLAGS: begin
           if (fp_csrs_usable) begin
             csr_rdata = {{CVA6Cfg.XLEN - 5{1'b0}}, fcsr_q.fflags};
           end else begin
             read_access_exception = 1'b1;
           end
         end
-        riscv::CSR_FRM: begin
+        riscv_pkg::CSR_FRM: begin
           if (fp_csrs_usable) begin
             csr_rdata = {{CVA6Cfg.XLEN - 3{1'b0}}, fcsr_q.frm};
           end else begin
             read_access_exception = 1'b1;
           end
         end
-        riscv::CSR_FCSR: begin
+        riscv_pkg::CSR_FCSR: begin
           if (fp_csrs_usable) begin
             csr_rdata = {{CVA6Cfg.XLEN - 8{1'b0}}, fcsr_q.frm, fcsr_q.fflags};
           end else begin
             read_access_exception = 1'b1;
           end
         end
-        riscv::CSR_JVT: begin
+        riscv_pkg::CSR_JVT: begin
           if (CVA6Cfg.RVZCMT) begin
             csr_rdata = {jvt_q.base, jvt_q.mode};
           end else begin
@@ -516,7 +516,7 @@ CVA6Cfg.NrCommitPorts
           end
         end
         // non-standard extension
-        riscv::CSR_FTRAN: begin
+        riscv_pkg::CSR_FTRAN: begin
           if (fp_csrs_usable) begin
             csr_rdata = {{CVA6Cfg.XLEN - 7{1'b0}}, fcsr_q.fprec};
           end else begin
@@ -524,32 +524,32 @@ CVA6Cfg.NrCommitPorts
           end
         end
         // debug registers
-        riscv::CSR_DCSR:
+        riscv_pkg::CSR_DCSR:
         if (CVA6Cfg.DebugEn) csr_rdata = {{CVA6Cfg.XLEN - 32{1'b0}}, dcsr_q};
         else read_access_exception = 1'b1;
-        riscv::CSR_DPC:
+        riscv_pkg::CSR_DPC:
         if (CVA6Cfg.DebugEn) csr_rdata = dpc_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_DSCRATCH0:
+        riscv_pkg::CSR_DSCRATCH0:
         if (CVA6Cfg.DebugEn) csr_rdata = dscratch0_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_DSCRATCH1:
+        riscv_pkg::CSR_DSCRATCH1:
         if (CVA6Cfg.DebugEn) csr_rdata = dscratch1_q;
         else read_access_exception = 1'b1;
         // Trigger module registers
-        riscv::CSR_TSELECT:
+        riscv_pkg::CSR_TSELECT:
         if (CVA6Cfg.Sdtrig) csr_rdata = tselect_from_tm;
         else read_access_exception = 1'b1;
-        riscv::CSR_TDATA1:
+        riscv_pkg::CSR_TDATA1:
         if (CVA6Cfg.Sdtrig) csr_rdata = tdata1_from_tm;
         else read_access_exception = 1'b1;
-        riscv::CSR_TDATA2:
+        riscv_pkg::CSR_TDATA2:
         if (CVA6Cfg.Sdtrig) csr_rdata = tdata2_from_tm;
         else read_access_exception = 1'b1;
-        riscv::CSR_TDATA3:
+        riscv_pkg::CSR_TDATA3:
         if (CVA6Cfg.Sdtrig && CVA6Cfg.SdtrigSupportTextra) csr_rdata = tdata3_from_tm;
         else read_access_exception = 1'b1;
-        riscv::CSR_TINFO: begin
+        riscv_pkg::CSR_TINFO: begin
           if (CVA6Cfg.Sdtrig) begin
             csr_rdata = {
               {CVA6Cfg.XLEN - 32{1'b0}}, 8'h1, 8'h0, 16'b1000_0000_0111_1000
@@ -558,79 +558,79 @@ CVA6Cfg.NrCommitPorts
             read_access_exception = 1'b1;
           end
         end
-        riscv::CSR_SCONTEXT:
+        riscv_pkg::CSR_SCONTEXT:
         if (CVA6Cfg.Sdtrig && CVA6Cfg.SdtrigSupportTextra) csr_rdata = scontext_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_VSSTATUS:
+        riscv_pkg::CSR_VSSTATUS:
         if (CVA6Cfg.RVH) csr_rdata = vsstatus_extended;
         else read_access_exception = 1'b1;
-        riscv::CSR_VSIE:
+        riscv_pkg::CSR_VSIE:
         if (CVA6Cfg.RVH)
           csr_rdata = (mie_q & VS_DELEG_INTERRUPTS[CVA6Cfg.XLEN-1:0] & hideleg_q) >> 1;
         else read_access_exception = 1'b1;
-        riscv::CSR_VSIP:
+        riscv_pkg::CSR_VSIP:
         if (CVA6Cfg.RVH)
           csr_rdata = (mip_q & VS_DELEG_INTERRUPTS[CVA6Cfg.XLEN-1:0] & hideleg_q) >> 1;
         else read_access_exception = 1'b1;
-        riscv::CSR_VSTVEC:
+        riscv_pkg::CSR_VSTVEC:
         if (CVA6Cfg.RVH) csr_rdata = vstvec_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_VSSCRATCH:
+        riscv_pkg::CSR_VSSCRATCH:
         if (CVA6Cfg.RVH) csr_rdata = vsscratch_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_VSEPC:
+        riscv_pkg::CSR_VSEPC:
         if (CVA6Cfg.RVH) csr_rdata = vsepc_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_VSCAUSE:
+        riscv_pkg::CSR_VSCAUSE:
         if (CVA6Cfg.RVH) csr_rdata = vscause_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_VSTVAL:
+        riscv_pkg::CSR_VSTVAL:
         if (CVA6Cfg.RVH) csr_rdata = vstval_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_VSATP:
+        riscv_pkg::CSR_VSATP:
         // intercept reads to VSATP if in VS-Mode and VTVM is enabled
         if (CVA6Cfg.RVH) begin
-          if (priv_lvl_o == riscv::PRIV_LVL_S && hstatus_q.vtvm && v_q)
+          if (priv_lvl_o == riscv_pkg::PRIV_LVL_S && hstatus_q.vtvm && v_q)
             virtual_read_access_exception = 1'b1;
           else csr_rdata = vsatp_q;
         end else begin
           read_access_exception = 1'b1;
         end
         // supervisor registers
-        riscv::CSR_SSTATUS: begin
+        riscv_pkg::CSR_SSTATUS: begin
           if (CVA6Cfg.RVS) csr_rdata = mstatus_extended & SMODE_STATUS_READ_MASK[CVA6Cfg.XLEN-1:0];
           else read_access_exception = 1'b1;
         end
-        riscv::CSR_SIE:
+        riscv_pkg::CSR_SIE:
         if (CVA6Cfg.RVS)
           csr_rdata = (CVA6Cfg.RVH) ? mie_q & mideleg_q & ~HS_DELEG_INTERRUPTS[CVA6Cfg.XLEN-1:0] : mie_q & mideleg_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_SIP:
+        riscv_pkg::CSR_SIP:
         if (CVA6Cfg.RVS)
           csr_rdata = (CVA6Cfg.RVH) ? mip_q & mideleg_q & ~HS_DELEG_INTERRUPTS[CVA6Cfg.XLEN-1:0] : mip_q & mideleg_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_STVEC:
+        riscv_pkg::CSR_STVEC:
         if (CVA6Cfg.RVS) csr_rdata = stvec_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_SCOUNTEREN:
+        riscv_pkg::CSR_SCOUNTEREN:
         if (CVA6Cfg.RVS) csr_rdata = scounteren_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_SSCRATCH:
+        riscv_pkg::CSR_SSCRATCH:
         if (CVA6Cfg.RVS) csr_rdata = sscratch_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_SEPC:
+        riscv_pkg::CSR_SEPC:
         if (CVA6Cfg.RVS) csr_rdata = sepc_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_SCAUSE:
+        riscv_pkg::CSR_SCAUSE:
         if (CVA6Cfg.RVS) csr_rdata = scause_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_STVAL:
+        riscv_pkg::CSR_STVAL:
         if (CVA6Cfg.RVS) csr_rdata = stval_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_SATP: begin
+        riscv_pkg::CSR_SATP: begin
           if (CVA6Cfg.RVS) begin
             // intercept reads to SATP if in S-Mode and TVM is enabled
-            if (priv_lvl_o == riscv::PRIV_LVL_S && mstatus_q.tvm) begin
+            if (priv_lvl_o == riscv_pkg::PRIV_LVL_S && mstatus_q.tvm) begin
               read_access_exception = 1'b1;
             end else begin
               csr_rdata = satp_q;
@@ -639,7 +639,7 @@ CVA6Cfg.NrCommitPorts
             read_access_exception = 1'b1;
           end
         end
-        riscv::CSR_SENVCFG: begin
+        riscv_pkg::CSR_SENVCFG: begin
           if (CVA6Cfg.RVS) begin
             csr_rdata = '0 | fiom_q;
             if (CVA6Cfg.RVZiCbom) begin
@@ -651,40 +651,40 @@ CVA6Cfg.NrCommitPorts
           end
         end
         // hypervisor mode registers
-        riscv::CSR_HSTATUS:
+        riscv_pkg::CSR_HSTATUS:
         if (CVA6Cfg.RVH) csr_rdata = hstatus_q[CVA6Cfg.XLEN-1:0];
         else read_access_exception = 1'b1;
-        riscv::CSR_HEDELEG:
+        riscv_pkg::CSR_HEDELEG:
         if (CVA6Cfg.RVH) csr_rdata = hedeleg_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_HIDELEG:
+        riscv_pkg::CSR_HIDELEG:
         if (CVA6Cfg.RVH) csr_rdata = hideleg_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_HIE:
+        riscv_pkg::CSR_HIE:
         if (CVA6Cfg.RVH) csr_rdata = mie_q & HS_DELEG_INTERRUPTS[CVA6Cfg.XLEN-1:0];
         else read_access_exception = 1'b1;
-        riscv::CSR_HIP:
+        riscv_pkg::CSR_HIP:
         if (CVA6Cfg.RVH) csr_rdata = mip_q & HS_DELEG_INTERRUPTS[CVA6Cfg.XLEN-1:0];
         else read_access_exception = 1'b1;
-        riscv::CSR_HVIP:
+        riscv_pkg::CSR_HVIP:
         if (CVA6Cfg.RVH) csr_rdata = mip_q & VS_DELEG_INTERRUPTS[CVA6Cfg.XLEN-1:0];
         else read_access_exception = 1'b1;
-        riscv::CSR_HCOUNTEREN:
+        riscv_pkg::CSR_HCOUNTEREN:
         if (CVA6Cfg.RVH) csr_rdata = hcounteren_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_HTVAL:
+        riscv_pkg::CSR_HTVAL:
         if (CVA6Cfg.RVH) csr_rdata = htval_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_HTINST:
+        riscv_pkg::CSR_HTINST:
         if (CVA6Cfg.RVH) csr_rdata = htinst_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_HGEIE:
+        riscv_pkg::CSR_HGEIE:
         if (CVA6Cfg.RVH) csr_rdata = '0;
         else read_access_exception = 1'b1;
-        riscv::CSR_HGEIP:
+        riscv_pkg::CSR_HGEIP:
         if (CVA6Cfg.RVH) csr_rdata = '0;
         else read_access_exception = 1'b1;
-        riscv::CSR_HENVCFG: begin
+        riscv_pkg::CSR_HENVCFG: begin
           if (CVA6Cfg.RVH) begin
             csr_rdata = '0 | {{CVA6Cfg.XLEN - 1{1'b0}}, fiom_q};
             if (CVA6Cfg.RVZiCbom) begin
@@ -695,10 +695,10 @@ CVA6Cfg.NrCommitPorts
             read_access_exception = 1'b1;
           end
         end
-        riscv::CSR_HGATP: begin
+        riscv_pkg::CSR_HGATP: begin
           if (CVA6Cfg.RVH) begin
             // intercept reads to HGATP if in HS-Mode and TVM is enabled
-            if (priv_lvl_o == riscv::PRIV_LVL_S && !v_q && mstatus_q.tvm) begin
+            if (priv_lvl_o == riscv_pkg::PRIV_LVL_S && !v_q && mstatus_q.tvm) begin
               read_access_exception = 1'b1;
             end else begin
               csr_rdata = hgatp_q;
@@ -709,37 +709,37 @@ CVA6Cfg.NrCommitPorts
         end
 
         // machine mode registers
-        riscv::CSR_MSTATUS: csr_rdata = mstatus_extended;
-        riscv::CSR_MSTATUSH:
+        riscv_pkg::CSR_MSTATUS: csr_rdata = mstatus_extended;
+        riscv_pkg::CSR_MSTATUSH:
         if (CVA6Cfg.IS_XLEN32) csr_rdata = CVA6Cfg.XLEN'(mstatush);
         else read_access_exception = 1'b1;
-        riscv::CSR_MISA: csr_rdata = IsaCode;
-        riscv::CSR_MEDELEG:
+        riscv_pkg::CSR_MISA: csr_rdata = IsaCode;
+        riscv_pkg::CSR_MEDELEG:
         if (CVA6Cfg.RVS) csr_rdata = medeleg_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_MIDELEG:
+        riscv_pkg::CSR_MIDELEG:
         if (CVA6Cfg.RVS)
           csr_rdata = (CVA6Cfg.RVH) ? mideleg_q | HS_DELEG_INTERRUPTS[CVA6Cfg.XLEN-1:0] : mideleg_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_MIE: csr_rdata = mie_q;
-        riscv::CSR_MTVEC: csr_rdata = mtvec_q;
-        riscv::CSR_MCOUNTEREN:
+        riscv_pkg::CSR_MIE: csr_rdata = mie_q;
+        riscv_pkg::CSR_MTVEC: csr_rdata = mtvec_q;
+        riscv_pkg::CSR_MCOUNTEREN:
         if (CVA6Cfg.RVU) csr_rdata = mcounteren_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_MSCRATCH: csr_rdata = mscratch_q;
-        riscv::CSR_MEPC: csr_rdata = mepc_q;
-        riscv::CSR_MCAUSE: csr_rdata = mcause_q;
-        riscv::CSR_MTVAL:
+        riscv_pkg::CSR_MSCRATCH: csr_rdata = mscratch_q;
+        riscv_pkg::CSR_MEPC: csr_rdata = mepc_q;
+        riscv_pkg::CSR_MCAUSE: csr_rdata = mcause_q;
+        riscv_pkg::CSR_MTVAL:
         if (CVA6Cfg.TvalEn) csr_rdata = mtval_q;
         else csr_rdata = '0;
-        riscv::CSR_MTINST:
+        riscv_pkg::CSR_MTINST:
         if (CVA6Cfg.RVH) csr_rdata = mtinst_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_MTVAL2:
+        riscv_pkg::CSR_MTVAL2:
         if (CVA6Cfg.RVH) csr_rdata = mtval2_q;
         else read_access_exception = 1'b1;
-        riscv::CSR_MIP: csr_rdata = mip_q;
-        riscv::CSR_MENVCFG: begin
+        riscv_pkg::CSR_MIP: csr_rdata = mip_q;
+        riscv_pkg::CSR_MENVCFG: begin
           csr_rdata = '0;
           if (CVA6Cfg.RVU) begin
             csr_rdata = '0 | fiom_q;
@@ -752,202 +752,202 @@ CVA6Cfg.NrCommitPorts
             read_access_exception = 1'b1;
           end
         end
-        riscv::CSR_MENVCFGH: begin
+        riscv_pkg::CSR_MENVCFGH: begin
           if (CVA6Cfg.RVU && CVA6Cfg.IS_XLEN32) csr_rdata = '0;
           else read_access_exception = 1'b1;
         end
-        riscv::CSR_MVENDORID: csr_rdata = {{CVA6Cfg.XLEN - 32{1'b0}}, OPENHWGROUP_MVENDORID};
-        riscv::CSR_MARCHID: csr_rdata = {{CVA6Cfg.XLEN - 32{1'b0}}, ARIANE_MARCHID};
-        riscv::CSR_MIMPID: csr_rdata = {{CVA6Cfg.XLEN - 32{1'b0}}, ARIANE_MIMPID};
-        riscv::CSR_MHARTID: csr_rdata = hart_id_i;
-        riscv::CSR_MCONFIGPTR: csr_rdata = '0;  // not implemented
-        riscv::CSR_MCOUNTINHIBIT:
+        riscv_pkg::CSR_MVENDORID: csr_rdata = {{CVA6Cfg.XLEN - 32{1'b0}}, OPENHWGROUP_MVENDORID};
+        riscv_pkg::CSR_MARCHID: csr_rdata = {{CVA6Cfg.XLEN - 32{1'b0}}, ARIANE_MARCHID};
+        riscv_pkg::CSR_MIMPID: csr_rdata = {{CVA6Cfg.XLEN - 32{1'b0}}, ARIANE_MIMPID};
+        riscv_pkg::CSR_MHARTID: csr_rdata = hart_id_i;
+        riscv_pkg::CSR_MCONFIGPTR: csr_rdata = '0;  // not implemented
+        riscv_pkg::CSR_MCOUNTINHIBIT:
         csr_rdata = {{(CVA6Cfg.XLEN - (MHPMCounterNum + 3)) {1'b0}}, mcountinhibit_q};
         // Counters and Timers
-        riscv::CSR_MCYCLE: csr_rdata = cycle_q[CVA6Cfg.XLEN-1:0];
-        riscv::CSR_MCYCLEH:
+        riscv_pkg::CSR_MCYCLE: csr_rdata = cycle_q[CVA6Cfg.XLEN-1:0];
+        riscv_pkg::CSR_MCYCLEH:
         if (CVA6Cfg.IS_XLEN32) csr_rdata = cycle_q[63:32];
         else read_access_exception = 1'b1;
-        riscv::CSR_MINSTRET: csr_rdata = instret_q[CVA6Cfg.XLEN-1:0];
-        riscv::CSR_MINSTRETH:
+        riscv_pkg::CSR_MINSTRET: csr_rdata = instret_q[CVA6Cfg.XLEN-1:0];
+        riscv_pkg::CSR_MINSTRETH:
         if (CVA6Cfg.IS_XLEN32) csr_rdata = instret_q[63:32];
         else read_access_exception = 1'b1;
-        riscv::CSR_CYCLE:
+        riscv_pkg::CSR_CYCLE:
         if (CVA6Cfg.RVZicntr) csr_rdata = cycle_q[CVA6Cfg.XLEN-1:0];
         else read_access_exception = 1'b1;
-        riscv::CSR_CYCLEH:
+        riscv_pkg::CSR_CYCLEH:
         if (CVA6Cfg.RVZicntr)
           if (CVA6Cfg.IS_XLEN32) csr_rdata = cycle_q[63:32];
           else read_access_exception = 1'b1;
         else read_access_exception = 1'b1;
-        riscv::CSR_INSTRET:
+        riscv_pkg::CSR_INSTRET:
         if (CVA6Cfg.RVZicntr) csr_rdata = instret_q[CVA6Cfg.XLEN-1:0];
         else read_access_exception = 1'b1;
-        riscv::CSR_INSTRETH:
+        riscv_pkg::CSR_INSTRETH:
         if (CVA6Cfg.RVZicntr)
           if (CVA6Cfg.IS_XLEN32) csr_rdata = instret_q[63:32];
           else read_access_exception = 1'b1;
         else read_access_exception = 1'b1;
         //Event Selector
-        riscv::CSR_MHPM_EVENT_3,
-                riscv::CSR_MHPM_EVENT_4,
-                riscv::CSR_MHPM_EVENT_5,
-                riscv::CSR_MHPM_EVENT_6,
-                riscv::CSR_MHPM_EVENT_7,
-                riscv::CSR_MHPM_EVENT_8,
-                riscv::CSR_MHPM_EVENT_9,
-                riscv::CSR_MHPM_EVENT_10,
-                riscv::CSR_MHPM_EVENT_11,
-                riscv::CSR_MHPM_EVENT_12,
-                riscv::CSR_MHPM_EVENT_13,
-                riscv::CSR_MHPM_EVENT_14,
-                riscv::CSR_MHPM_EVENT_15,
-                riscv::CSR_MHPM_EVENT_16,
-                riscv::CSR_MHPM_EVENT_17,
-                riscv::CSR_MHPM_EVENT_18,
-                riscv::CSR_MHPM_EVENT_19,
-                riscv::CSR_MHPM_EVENT_20,
-                riscv::CSR_MHPM_EVENT_21,
-                riscv::CSR_MHPM_EVENT_22,
-                riscv::CSR_MHPM_EVENT_23,
-                riscv::CSR_MHPM_EVENT_24,
-                riscv::CSR_MHPM_EVENT_25,
-                riscv::CSR_MHPM_EVENT_26,
-                riscv::CSR_MHPM_EVENT_27,
-                riscv::CSR_MHPM_EVENT_28,
-                riscv::CSR_MHPM_EVENT_29,
-                riscv::CSR_MHPM_EVENT_30,
-                riscv::CSR_MHPM_EVENT_31 :
+        riscv_pkg::CSR_MHPM_EVENT_3,
+                riscv_pkg::CSR_MHPM_EVENT_4,
+                riscv_pkg::CSR_MHPM_EVENT_5,
+                riscv_pkg::CSR_MHPM_EVENT_6,
+                riscv_pkg::CSR_MHPM_EVENT_7,
+                riscv_pkg::CSR_MHPM_EVENT_8,
+                riscv_pkg::CSR_MHPM_EVENT_9,
+                riscv_pkg::CSR_MHPM_EVENT_10,
+                riscv_pkg::CSR_MHPM_EVENT_11,
+                riscv_pkg::CSR_MHPM_EVENT_12,
+                riscv_pkg::CSR_MHPM_EVENT_13,
+                riscv_pkg::CSR_MHPM_EVENT_14,
+                riscv_pkg::CSR_MHPM_EVENT_15,
+                riscv_pkg::CSR_MHPM_EVENT_16,
+                riscv_pkg::CSR_MHPM_EVENT_17,
+                riscv_pkg::CSR_MHPM_EVENT_18,
+                riscv_pkg::CSR_MHPM_EVENT_19,
+                riscv_pkg::CSR_MHPM_EVENT_20,
+                riscv_pkg::CSR_MHPM_EVENT_21,
+                riscv_pkg::CSR_MHPM_EVENT_22,
+                riscv_pkg::CSR_MHPM_EVENT_23,
+                riscv_pkg::CSR_MHPM_EVENT_24,
+                riscv_pkg::CSR_MHPM_EVENT_25,
+                riscv_pkg::CSR_MHPM_EVENT_26,
+                riscv_pkg::CSR_MHPM_EVENT_27,
+                riscv_pkg::CSR_MHPM_EVENT_28,
+                riscv_pkg::CSR_MHPM_EVENT_29,
+                riscv_pkg::CSR_MHPM_EVENT_30,
+                riscv_pkg::CSR_MHPM_EVENT_31 :
         csr_rdata = perf_data_i;
 
-        riscv::CSR_MHPM_COUNTER_3,
-                riscv::CSR_MHPM_COUNTER_4,
-                riscv::CSR_MHPM_COUNTER_5,
-                riscv::CSR_MHPM_COUNTER_6,
-                riscv::CSR_MHPM_COUNTER_7,
-                riscv::CSR_MHPM_COUNTER_8,
-                riscv::CSR_MHPM_COUNTER_9,
-                riscv::CSR_MHPM_COUNTER_10,
-                riscv::CSR_MHPM_COUNTER_11,
-                riscv::CSR_MHPM_COUNTER_12,
-                riscv::CSR_MHPM_COUNTER_13,
-                riscv::CSR_MHPM_COUNTER_14,
-                riscv::CSR_MHPM_COUNTER_15,
-                riscv::CSR_MHPM_COUNTER_16,
-                riscv::CSR_MHPM_COUNTER_17,
-                riscv::CSR_MHPM_COUNTER_18,
-                riscv::CSR_MHPM_COUNTER_19,
-                riscv::CSR_MHPM_COUNTER_20,
-                riscv::CSR_MHPM_COUNTER_21,
-                riscv::CSR_MHPM_COUNTER_22,
-                riscv::CSR_MHPM_COUNTER_23,
-                riscv::CSR_MHPM_COUNTER_24,
-                riscv::CSR_MHPM_COUNTER_25,
-                riscv::CSR_MHPM_COUNTER_26,
-                riscv::CSR_MHPM_COUNTER_27,
-                riscv::CSR_MHPM_COUNTER_28,
-                riscv::CSR_MHPM_COUNTER_29,
-                riscv::CSR_MHPM_COUNTER_30,
-                riscv::CSR_MHPM_COUNTER_31 :
+        riscv_pkg::CSR_MHPM_COUNTER_3,
+                riscv_pkg::CSR_MHPM_COUNTER_4,
+                riscv_pkg::CSR_MHPM_COUNTER_5,
+                riscv_pkg::CSR_MHPM_COUNTER_6,
+                riscv_pkg::CSR_MHPM_COUNTER_7,
+                riscv_pkg::CSR_MHPM_COUNTER_8,
+                riscv_pkg::CSR_MHPM_COUNTER_9,
+                riscv_pkg::CSR_MHPM_COUNTER_10,
+                riscv_pkg::CSR_MHPM_COUNTER_11,
+                riscv_pkg::CSR_MHPM_COUNTER_12,
+                riscv_pkg::CSR_MHPM_COUNTER_13,
+                riscv_pkg::CSR_MHPM_COUNTER_14,
+                riscv_pkg::CSR_MHPM_COUNTER_15,
+                riscv_pkg::CSR_MHPM_COUNTER_16,
+                riscv_pkg::CSR_MHPM_COUNTER_17,
+                riscv_pkg::CSR_MHPM_COUNTER_18,
+                riscv_pkg::CSR_MHPM_COUNTER_19,
+                riscv_pkg::CSR_MHPM_COUNTER_20,
+                riscv_pkg::CSR_MHPM_COUNTER_21,
+                riscv_pkg::CSR_MHPM_COUNTER_22,
+                riscv_pkg::CSR_MHPM_COUNTER_23,
+                riscv_pkg::CSR_MHPM_COUNTER_24,
+                riscv_pkg::CSR_MHPM_COUNTER_25,
+                riscv_pkg::CSR_MHPM_COUNTER_26,
+                riscv_pkg::CSR_MHPM_COUNTER_27,
+                riscv_pkg::CSR_MHPM_COUNTER_28,
+                riscv_pkg::CSR_MHPM_COUNTER_29,
+                riscv_pkg::CSR_MHPM_COUNTER_30,
+                riscv_pkg::CSR_MHPM_COUNTER_31 :
         csr_rdata = perf_data_i;
 
-        riscv::CSR_MHPM_COUNTER_3H,
-                riscv::CSR_MHPM_COUNTER_4H,
-                riscv::CSR_MHPM_COUNTER_5H,
-                riscv::CSR_MHPM_COUNTER_6H,
-                riscv::CSR_MHPM_COUNTER_7H,
-                riscv::CSR_MHPM_COUNTER_8H,
-                riscv::CSR_MHPM_COUNTER_9H,
-                riscv::CSR_MHPM_COUNTER_10H,
-                riscv::CSR_MHPM_COUNTER_11H,
-                riscv::CSR_MHPM_COUNTER_12H,
-                riscv::CSR_MHPM_COUNTER_13H,
-                riscv::CSR_MHPM_COUNTER_14H,
-                riscv::CSR_MHPM_COUNTER_15H,
-                riscv::CSR_MHPM_COUNTER_16H,
-                riscv::CSR_MHPM_COUNTER_17H,
-                riscv::CSR_MHPM_COUNTER_18H,
-                riscv::CSR_MHPM_COUNTER_19H,
-                riscv::CSR_MHPM_COUNTER_20H,
-                riscv::CSR_MHPM_COUNTER_21H,
-                riscv::CSR_MHPM_COUNTER_22H,
-                riscv::CSR_MHPM_COUNTER_23H,
-                riscv::CSR_MHPM_COUNTER_24H,
-                riscv::CSR_MHPM_COUNTER_25H,
-                riscv::CSR_MHPM_COUNTER_26H,
-                riscv::CSR_MHPM_COUNTER_27H,
-                riscv::CSR_MHPM_COUNTER_28H,
-                riscv::CSR_MHPM_COUNTER_29H,
-                riscv::CSR_MHPM_COUNTER_30H,
-                riscv::CSR_MHPM_COUNTER_31H :
+        riscv_pkg::CSR_MHPM_COUNTER_3H,
+                riscv_pkg::CSR_MHPM_COUNTER_4H,
+                riscv_pkg::CSR_MHPM_COUNTER_5H,
+                riscv_pkg::CSR_MHPM_COUNTER_6H,
+                riscv_pkg::CSR_MHPM_COUNTER_7H,
+                riscv_pkg::CSR_MHPM_COUNTER_8H,
+                riscv_pkg::CSR_MHPM_COUNTER_9H,
+                riscv_pkg::CSR_MHPM_COUNTER_10H,
+                riscv_pkg::CSR_MHPM_COUNTER_11H,
+                riscv_pkg::CSR_MHPM_COUNTER_12H,
+                riscv_pkg::CSR_MHPM_COUNTER_13H,
+                riscv_pkg::CSR_MHPM_COUNTER_14H,
+                riscv_pkg::CSR_MHPM_COUNTER_15H,
+                riscv_pkg::CSR_MHPM_COUNTER_16H,
+                riscv_pkg::CSR_MHPM_COUNTER_17H,
+                riscv_pkg::CSR_MHPM_COUNTER_18H,
+                riscv_pkg::CSR_MHPM_COUNTER_19H,
+                riscv_pkg::CSR_MHPM_COUNTER_20H,
+                riscv_pkg::CSR_MHPM_COUNTER_21H,
+                riscv_pkg::CSR_MHPM_COUNTER_22H,
+                riscv_pkg::CSR_MHPM_COUNTER_23H,
+                riscv_pkg::CSR_MHPM_COUNTER_24H,
+                riscv_pkg::CSR_MHPM_COUNTER_25H,
+                riscv_pkg::CSR_MHPM_COUNTER_26H,
+                riscv_pkg::CSR_MHPM_COUNTER_27H,
+                riscv_pkg::CSR_MHPM_COUNTER_28H,
+                riscv_pkg::CSR_MHPM_COUNTER_29H,
+                riscv_pkg::CSR_MHPM_COUNTER_30H,
+                riscv_pkg::CSR_MHPM_COUNTER_31H :
         if (CVA6Cfg.IS_XLEN32) csr_rdata = perf_data_i;
         else read_access_exception = 1'b1;
 
         // Performance counters (User Mode - R/O Shadows)
-        riscv::CSR_HPM_COUNTER_3,
-                riscv::CSR_HPM_COUNTER_4,
-                riscv::CSR_HPM_COUNTER_5,
-                riscv::CSR_HPM_COUNTER_6,
-                riscv::CSR_HPM_COUNTER_7,
-                riscv::CSR_HPM_COUNTER_8,
-                riscv::CSR_HPM_COUNTER_9,
-                riscv::CSR_HPM_COUNTER_10,
-                riscv::CSR_HPM_COUNTER_11,
-                riscv::CSR_HPM_COUNTER_12,
-                riscv::CSR_HPM_COUNTER_13,
-                riscv::CSR_HPM_COUNTER_14,
-                riscv::CSR_HPM_COUNTER_15,
-                riscv::CSR_HPM_COUNTER_16,
-                riscv::CSR_HPM_COUNTER_17,
-                riscv::CSR_HPM_COUNTER_18,
-                riscv::CSR_HPM_COUNTER_19,
-                riscv::CSR_HPM_COUNTER_20,
-                riscv::CSR_HPM_COUNTER_21,
-                riscv::CSR_HPM_COUNTER_22,
-                riscv::CSR_HPM_COUNTER_23,
-                riscv::CSR_HPM_COUNTER_24,
-                riscv::CSR_HPM_COUNTER_25,
-                riscv::CSR_HPM_COUNTER_26,
-                riscv::CSR_HPM_COUNTER_27,
-                riscv::CSR_HPM_COUNTER_28,
-                riscv::CSR_HPM_COUNTER_29,
-                riscv::CSR_HPM_COUNTER_30,
-                riscv::CSR_HPM_COUNTER_31 :
+        riscv_pkg::CSR_HPM_COUNTER_3,
+                riscv_pkg::CSR_HPM_COUNTER_4,
+                riscv_pkg::CSR_HPM_COUNTER_5,
+                riscv_pkg::CSR_HPM_COUNTER_6,
+                riscv_pkg::CSR_HPM_COUNTER_7,
+                riscv_pkg::CSR_HPM_COUNTER_8,
+                riscv_pkg::CSR_HPM_COUNTER_9,
+                riscv_pkg::CSR_HPM_COUNTER_10,
+                riscv_pkg::CSR_HPM_COUNTER_11,
+                riscv_pkg::CSR_HPM_COUNTER_12,
+                riscv_pkg::CSR_HPM_COUNTER_13,
+                riscv_pkg::CSR_HPM_COUNTER_14,
+                riscv_pkg::CSR_HPM_COUNTER_15,
+                riscv_pkg::CSR_HPM_COUNTER_16,
+                riscv_pkg::CSR_HPM_COUNTER_17,
+                riscv_pkg::CSR_HPM_COUNTER_18,
+                riscv_pkg::CSR_HPM_COUNTER_19,
+                riscv_pkg::CSR_HPM_COUNTER_20,
+                riscv_pkg::CSR_HPM_COUNTER_21,
+                riscv_pkg::CSR_HPM_COUNTER_22,
+                riscv_pkg::CSR_HPM_COUNTER_23,
+                riscv_pkg::CSR_HPM_COUNTER_24,
+                riscv_pkg::CSR_HPM_COUNTER_25,
+                riscv_pkg::CSR_HPM_COUNTER_26,
+                riscv_pkg::CSR_HPM_COUNTER_27,
+                riscv_pkg::CSR_HPM_COUNTER_28,
+                riscv_pkg::CSR_HPM_COUNTER_29,
+                riscv_pkg::CSR_HPM_COUNTER_30,
+                riscv_pkg::CSR_HPM_COUNTER_31 :
         if (CVA6Cfg.RVZihpm) begin
           csr_rdata = perf_data_i;
         end else begin
           read_access_exception = 1'b1;
         end
 
-        riscv::CSR_HPM_COUNTER_3H,
-                riscv::CSR_HPM_COUNTER_4H,
-                riscv::CSR_HPM_COUNTER_5H,
-                riscv::CSR_HPM_COUNTER_6H,
-                riscv::CSR_HPM_COUNTER_7H,
-                riscv::CSR_HPM_COUNTER_8H,
-                riscv::CSR_HPM_COUNTER_9H,
-                riscv::CSR_HPM_COUNTER_10H,
-                riscv::CSR_HPM_COUNTER_11H,
-                riscv::CSR_HPM_COUNTER_12H,
-                riscv::CSR_HPM_COUNTER_13H,
-                riscv::CSR_HPM_COUNTER_14H,
-                riscv::CSR_HPM_COUNTER_15H,
-                riscv::CSR_HPM_COUNTER_16H,
-                riscv::CSR_HPM_COUNTER_17H,
-                riscv::CSR_HPM_COUNTER_18H,
-                riscv::CSR_HPM_COUNTER_19H,
-                riscv::CSR_HPM_COUNTER_20H,
-                riscv::CSR_HPM_COUNTER_21H,
-                riscv::CSR_HPM_COUNTER_22H,
-                riscv::CSR_HPM_COUNTER_23H,
-                riscv::CSR_HPM_COUNTER_24H,
-                riscv::CSR_HPM_COUNTER_25H,
-                riscv::CSR_HPM_COUNTER_26H,
-                riscv::CSR_HPM_COUNTER_27H,
-                riscv::CSR_HPM_COUNTER_28H,
-                riscv::CSR_HPM_COUNTER_29H,
-                riscv::CSR_HPM_COUNTER_30H,
-                riscv::CSR_HPM_COUNTER_31H :
+        riscv_pkg::CSR_HPM_COUNTER_3H,
+                riscv_pkg::CSR_HPM_COUNTER_4H,
+                riscv_pkg::CSR_HPM_COUNTER_5H,
+                riscv_pkg::CSR_HPM_COUNTER_6H,
+                riscv_pkg::CSR_HPM_COUNTER_7H,
+                riscv_pkg::CSR_HPM_COUNTER_8H,
+                riscv_pkg::CSR_HPM_COUNTER_9H,
+                riscv_pkg::CSR_HPM_COUNTER_10H,
+                riscv_pkg::CSR_HPM_COUNTER_11H,
+                riscv_pkg::CSR_HPM_COUNTER_12H,
+                riscv_pkg::CSR_HPM_COUNTER_13H,
+                riscv_pkg::CSR_HPM_COUNTER_14H,
+                riscv_pkg::CSR_HPM_COUNTER_15H,
+                riscv_pkg::CSR_HPM_COUNTER_16H,
+                riscv_pkg::CSR_HPM_COUNTER_17H,
+                riscv_pkg::CSR_HPM_COUNTER_18H,
+                riscv_pkg::CSR_HPM_COUNTER_19H,
+                riscv_pkg::CSR_HPM_COUNTER_20H,
+                riscv_pkg::CSR_HPM_COUNTER_21H,
+                riscv_pkg::CSR_HPM_COUNTER_22H,
+                riscv_pkg::CSR_HPM_COUNTER_23H,
+                riscv_pkg::CSR_HPM_COUNTER_24H,
+                riscv_pkg::CSR_HPM_COUNTER_25H,
+                riscv_pkg::CSR_HPM_COUNTER_26H,
+                riscv_pkg::CSR_HPM_COUNTER_27H,
+                riscv_pkg::CSR_HPM_COUNTER_28H,
+                riscv_pkg::CSR_HPM_COUNTER_29H,
+                riscv_pkg::CSR_HPM_COUNTER_30H,
+                riscv_pkg::CSR_HPM_COUNTER_31H :
         if (CVA6Cfg.RVZihpm) begin
           if (CVA6Cfg.IS_XLEN32) csr_rdata = perf_data_i;
           else read_access_exception = 1'b1;
@@ -956,25 +956,25 @@ CVA6Cfg.NrCommitPorts
         end
 
         // custom (non RISC-V) cache control
-        riscv::CSR_DCACHE: csr_rdata = dcache_csr;
-        riscv::CSR_ICACHE: csr_rdata = icache_q;
+        riscv_pkg::CSR_DCACHE: csr_rdata = dcache_csr;
+        riscv_pkg::CSR_ICACHE: csr_rdata = icache_q;
         // PMPs
-        riscv::CSR_PMPCFG0,
-                riscv::CSR_PMPCFG1,
-                riscv::CSR_PMPCFG2,
-                riscv::CSR_PMPCFG3,
-                riscv::CSR_PMPCFG4,
-                riscv::CSR_PMPCFG5,
-                riscv::CSR_PMPCFG6,
-                riscv::CSR_PMPCFG7,
-                riscv::CSR_PMPCFG8,
-                riscv::CSR_PMPCFG9,
-                riscv::CSR_PMPCFG10,
-                riscv::CSR_PMPCFG11,
-                riscv::CSR_PMPCFG12,
-                riscv::CSR_PMPCFG13,
-                riscv::CSR_PMPCFG14,
-                riscv::CSR_PMPCFG15: begin
+        riscv_pkg::CSR_PMPCFG0,
+                riscv_pkg::CSR_PMPCFG1,
+                riscv_pkg::CSR_PMPCFG2,
+                riscv_pkg::CSR_PMPCFG3,
+                riscv_pkg::CSR_PMPCFG4,
+                riscv_pkg::CSR_PMPCFG5,
+                riscv_pkg::CSR_PMPCFG6,
+                riscv_pkg::CSR_PMPCFG7,
+                riscv_pkg::CSR_PMPCFG8,
+                riscv_pkg::CSR_PMPCFG9,
+                riscv_pkg::CSR_PMPCFG10,
+                riscv_pkg::CSR_PMPCFG11,
+                riscv_pkg::CSR_PMPCFG12,
+                riscv_pkg::CSR_PMPCFG13,
+                riscv_pkg::CSR_PMPCFG14,
+                riscv_pkg::CSR_PMPCFG15: begin
           // index is calculated using PMPCFG0 as the offset
 
           // if pmpcfg_index is not even and XLEN==64, raise exception
@@ -984,70 +984,70 @@ CVA6Cfg.NrCommitPorts
           end
         end
         // PMPADDR
-        riscv::CSR_PMPADDR0,
-                riscv::CSR_PMPADDR1,
-                riscv::CSR_PMPADDR2,
-                riscv::CSR_PMPADDR3,
-                riscv::CSR_PMPADDR4,
-                riscv::CSR_PMPADDR5,
-                riscv::CSR_PMPADDR6,
-                riscv::CSR_PMPADDR7,
-                riscv::CSR_PMPADDR8,
-                riscv::CSR_PMPADDR9,
-                riscv::CSR_PMPADDR10,
-                riscv::CSR_PMPADDR11,
-                riscv::CSR_PMPADDR12,
-                riscv::CSR_PMPADDR13,
-                riscv::CSR_PMPADDR14,
-                riscv::CSR_PMPADDR15,
-                riscv::CSR_PMPADDR16,
-                riscv::CSR_PMPADDR17,
-                riscv::CSR_PMPADDR18,
-                riscv::CSR_PMPADDR19,
-                riscv::CSR_PMPADDR20,
-                riscv::CSR_PMPADDR21,
-                riscv::CSR_PMPADDR22,
-                riscv::CSR_PMPADDR23,
-                riscv::CSR_PMPADDR24,
-                riscv::CSR_PMPADDR25,
-                riscv::CSR_PMPADDR26,
-                riscv::CSR_PMPADDR27,
-                riscv::CSR_PMPADDR28,
-                riscv::CSR_PMPADDR29,
-                riscv::CSR_PMPADDR30,
-                riscv::CSR_PMPADDR31,
-                riscv::CSR_PMPADDR32,
-                riscv::CSR_PMPADDR33,
-                riscv::CSR_PMPADDR34,
-                riscv::CSR_PMPADDR35,
-                riscv::CSR_PMPADDR36,
-                riscv::CSR_PMPADDR37,
-                riscv::CSR_PMPADDR38,
-                riscv::CSR_PMPADDR39,
-                riscv::CSR_PMPADDR40,
-                riscv::CSR_PMPADDR41,
-                riscv::CSR_PMPADDR42,
-                riscv::CSR_PMPADDR43,
-                riscv::CSR_PMPADDR44,
-                riscv::CSR_PMPADDR45,
-                riscv::CSR_PMPADDR46,
-                riscv::CSR_PMPADDR47,
-                riscv::CSR_PMPADDR48,
-                riscv::CSR_PMPADDR49,
-                riscv::CSR_PMPADDR50,
-                riscv::CSR_PMPADDR51,
-                riscv::CSR_PMPADDR52,
-                riscv::CSR_PMPADDR53,
-                riscv::CSR_PMPADDR54,
-                riscv::CSR_PMPADDR55,
-                riscv::CSR_PMPADDR56,
-                riscv::CSR_PMPADDR57,
-                riscv::CSR_PMPADDR58,
-                riscv::CSR_PMPADDR59,
-                riscv::CSR_PMPADDR60,
-                riscv::CSR_PMPADDR61,
-                riscv::CSR_PMPADDR62,
-                riscv::CSR_PMPADDR63: begin
+        riscv_pkg::CSR_PMPADDR0,
+                riscv_pkg::CSR_PMPADDR1,
+                riscv_pkg::CSR_PMPADDR2,
+                riscv_pkg::CSR_PMPADDR3,
+                riscv_pkg::CSR_PMPADDR4,
+                riscv_pkg::CSR_PMPADDR5,
+                riscv_pkg::CSR_PMPADDR6,
+                riscv_pkg::CSR_PMPADDR7,
+                riscv_pkg::CSR_PMPADDR8,
+                riscv_pkg::CSR_PMPADDR9,
+                riscv_pkg::CSR_PMPADDR10,
+                riscv_pkg::CSR_PMPADDR11,
+                riscv_pkg::CSR_PMPADDR12,
+                riscv_pkg::CSR_PMPADDR13,
+                riscv_pkg::CSR_PMPADDR14,
+                riscv_pkg::CSR_PMPADDR15,
+                riscv_pkg::CSR_PMPADDR16,
+                riscv_pkg::CSR_PMPADDR17,
+                riscv_pkg::CSR_PMPADDR18,
+                riscv_pkg::CSR_PMPADDR19,
+                riscv_pkg::CSR_PMPADDR20,
+                riscv_pkg::CSR_PMPADDR21,
+                riscv_pkg::CSR_PMPADDR22,
+                riscv_pkg::CSR_PMPADDR23,
+                riscv_pkg::CSR_PMPADDR24,
+                riscv_pkg::CSR_PMPADDR25,
+                riscv_pkg::CSR_PMPADDR26,
+                riscv_pkg::CSR_PMPADDR27,
+                riscv_pkg::CSR_PMPADDR28,
+                riscv_pkg::CSR_PMPADDR29,
+                riscv_pkg::CSR_PMPADDR30,
+                riscv_pkg::CSR_PMPADDR31,
+                riscv_pkg::CSR_PMPADDR32,
+                riscv_pkg::CSR_PMPADDR33,
+                riscv_pkg::CSR_PMPADDR34,
+                riscv_pkg::CSR_PMPADDR35,
+                riscv_pkg::CSR_PMPADDR36,
+                riscv_pkg::CSR_PMPADDR37,
+                riscv_pkg::CSR_PMPADDR38,
+                riscv_pkg::CSR_PMPADDR39,
+                riscv_pkg::CSR_PMPADDR40,
+                riscv_pkg::CSR_PMPADDR41,
+                riscv_pkg::CSR_PMPADDR42,
+                riscv_pkg::CSR_PMPADDR43,
+                riscv_pkg::CSR_PMPADDR44,
+                riscv_pkg::CSR_PMPADDR45,
+                riscv_pkg::CSR_PMPADDR46,
+                riscv_pkg::CSR_PMPADDR47,
+                riscv_pkg::CSR_PMPADDR48,
+                riscv_pkg::CSR_PMPADDR49,
+                riscv_pkg::CSR_PMPADDR50,
+                riscv_pkg::CSR_PMPADDR51,
+                riscv_pkg::CSR_PMPADDR52,
+                riscv_pkg::CSR_PMPADDR53,
+                riscv_pkg::CSR_PMPADDR54,
+                riscv_pkg::CSR_PMPADDR55,
+                riscv_pkg::CSR_PMPADDR56,
+                riscv_pkg::CSR_PMPADDR57,
+                riscv_pkg::CSR_PMPADDR58,
+                riscv_pkg::CSR_PMPADDR59,
+                riscv_pkg::CSR_PMPADDR60,
+                riscv_pkg::CSR_PMPADDR61,
+                riscv_pkg::CSR_PMPADDR62,
+                riscv_pkg::CSR_PMPADDR63: begin
           // index is calculated using PMPADDR0 as the offset
           // Important: we only support granularity 8 bytes (G=1)
           // -> last bit of pmpaddr must be set 0/1 based on the mode:
@@ -1073,7 +1073,7 @@ CVA6Cfg.NrCommitPorts
 
     mtval_d                  = '0;
     mask                     = '0;
-    trap_to_priv_lvl         = riscv::PRIV_LVL_M;
+    trap_to_priv_lvl         = riscv_pkg::PRIV_LVL_M;
     trap_to_v                = 1'b0;
     en_ld_st_translation_d   = en_ld_st_translation_q;
     ld_st_priv_lvl_o         = priv_lvl_o;
@@ -1213,9 +1213,9 @@ CVA6Cfg.NrCommitPorts
     pmpcfg_d               = pmpcfg_q;
     pmpaddr_d              = pmpaddr_q;
 
-    mcbie_d                = CVA6Cfg.RVZiCbom ? mcbie_q : riscv::CBIE_ILLEGAL;
-    scbie_d                = CVA6Cfg.RVZiCbom ? scbie_q : riscv::CBIE_ILLEGAL;
-    hcbie_d                = CVA6Cfg.RVZiCbom ? hcbie_q : riscv::CBIE_ILLEGAL;
+    mcbie_d                = CVA6Cfg.RVZiCbom ? mcbie_q : riscv_pkg::CBIE_ILLEGAL;
+    scbie_d                = CVA6Cfg.RVZiCbom ? scbie_q : riscv_pkg::CBIE_ILLEGAL;
+    hcbie_d                = CVA6Cfg.RVZiCbom ? hcbie_q : riscv_pkg::CBIE_ILLEGAL;
 
     mcbcfe_d               = CVA6Cfg.RVZiCbom ? mcbcfe_q : 1'b0;
     scbcfe_d               = CVA6Cfg.RVZiCbom ? scbcfe_q : 1'b0;
@@ -1237,7 +1237,7 @@ CVA6Cfg.NrCommitPorts
     if (csr_we) begin
       unique case (conv_csr_addr.address)
         // Floating-Point
-        riscv::CSR_FFLAGS: begin
+        riscv_pkg::CSR_FFLAGS: begin
           if (fp_csrs_usable) begin
             dirty_fp_state_csr = 1'b1;
             fcsr_d.fflags = csr_wdata[4:0];
@@ -1247,7 +1247,7 @@ CVA6Cfg.NrCommitPorts
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_FRM: begin
+        riscv_pkg::CSR_FRM: begin
           if (fp_csrs_usable) begin
             dirty_fp_state_csr = 1'b1;
             fcsr_d.frm    = csr_wdata[2:0];
@@ -1257,7 +1257,7 @@ CVA6Cfg.NrCommitPorts
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_FCSR: begin
+        riscv_pkg::CSR_FCSR: begin
           if (fp_csrs_usable) begin
             dirty_fp_state_csr = 1'b1;
             fcsr_d[7:0] = csr_wdata[7:0];  // ignore writes to reserved space
@@ -1267,7 +1267,7 @@ CVA6Cfg.NrCommitPorts
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_FTRAN: begin
+        riscv_pkg::CSR_FTRAN: begin
           if (fp_csrs_usable) begin
             dirty_fp_state_csr = 1'b1;
             fcsr_d.fprec = csr_wdata[6:0];  // ignore writes to reserved space
@@ -1278,7 +1278,7 @@ CVA6Cfg.NrCommitPorts
           end
         end
         // debug CSR
-        riscv::CSR_DCSR: begin
+        riscv_pkg::CSR_DCSR: begin
           if (CVA6Cfg.DebugEn) begin
             dcsr_d           = csr_wdata[31:0];
             // debug is implemented
@@ -1289,13 +1289,13 @@ CVA6Cfg.NrCommitPorts
             dcsr_d.stoptime  = 1'b0;
             // dcsr.prv is WARL over supported privilege modes
             // preserve the previous value on an unsupported write
-            if (dcsr_d.prv != riscv::PRIV_LVL_M &&
-                !(CVA6Cfg.RVS && dcsr_d.prv == riscv::PRIV_LVL_S) &&
-                !(CVA6Cfg.RVU && dcsr_d.prv == riscv::PRIV_LVL_U)) begin
+            if (dcsr_d.prv != riscv_pkg::PRIV_LVL_M &&
+                !(CVA6Cfg.RVS && dcsr_d.prv == riscv_pkg::PRIV_LVL_S) &&
+                !(CVA6Cfg.RVU && dcsr_d.prv == riscv_pkg::PRIV_LVL_U)) begin
               dcsr_d.prv = dcsr_q.prv;
             end
             // dcsr.v is WARL: clear it without H or when the return is to M-mode
-            if (!CVA6Cfg.RVH || dcsr_d.prv == riscv::PRIV_LVL_M) dcsr_d.v = 1'b0;
+            if (!CVA6Cfg.RVH || dcsr_d.prv == riscv_pkg::PRIV_LVL_M) dcsr_d.v = 1'b0;
             // dcsr.cause is written by hardware only, preserve on a software write
             dcsr_d.cause = dcsr_q.cause;
             // reserved fields are hardwired to zero
@@ -1305,16 +1305,16 @@ CVA6Cfg.NrCommitPorts
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_DPC:
+        riscv_pkg::CSR_DPC:
         if (CVA6Cfg.DebugEn) dpc_d = csr_wdata;
         else update_access_exception = 1'b1;
-        riscv::CSR_DSCRATCH0:
+        riscv_pkg::CSR_DSCRATCH0:
         if (CVA6Cfg.DebugEn) dscratch0_d = csr_wdata;
         else update_access_exception = 1'b1;
-        riscv::CSR_DSCRATCH1:
+        riscv_pkg::CSR_DSCRATCH1:
         if (CVA6Cfg.DebugEn) dscratch1_d = csr_wdata;
         else update_access_exception = 1'b1;
-        riscv::CSR_JVT: begin
+        riscv_pkg::CSR_JVT: begin
           if (CVA6Cfg.RVZCMT) begin
             jvt_d.base = csr_wdata[CVA6Cfg.XLEN-1:6];
             jvt_d.mode = 6'b000000;
@@ -1323,7 +1323,7 @@ CVA6Cfg.NrCommitPorts
           end
         end
         // Trigger module CSRs
-        riscv::CSR_TSELECT: begin
+        riscv_pkg::CSR_TSELECT: begin
           if (CVA6Cfg.Sdtrig) begin
             tselect_to_tm = csr_wdata;
             tselect_we    = csr_we;
@@ -1331,7 +1331,7 @@ CVA6Cfg.NrCommitPorts
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_TDATA1: begin
+        riscv_pkg::CSR_TDATA1: begin
           if (CVA6Cfg.Sdtrig) begin
             tdata1_to_tm = csr_wdata;
             tdata1_we    = csr_we;
@@ -1340,7 +1340,7 @@ CVA6Cfg.NrCommitPorts
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_TDATA2: begin
+        riscv_pkg::CSR_TDATA2: begin
           if (CVA6Cfg.Sdtrig) begin
             tdata2_to_tm = csr_wdata;
             tdata2_we    = csr_we;
@@ -1349,7 +1349,7 @@ CVA6Cfg.NrCommitPorts
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_TDATA3: begin
+        riscv_pkg::CSR_TDATA3: begin
           if (CVA6Cfg.Sdtrig && CVA6Cfg.SdtrigSupportTextra) begin
             tdata3_to_tm = csr_wdata;
             tdata3_we    = csr_we;
@@ -1357,7 +1357,7 @@ CVA6Cfg.NrCommitPorts
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_SCONTEXT: begin
+        riscv_pkg::CSR_SCONTEXT: begin
           if (CVA6Cfg.Sdtrig && CVA6Cfg.SdtrigSupportTextra) begin
             scontext_d = {{CVA6Cfg.XLEN - 32{1'b0}}, csr_wdata[31:0]};
           end else begin
@@ -1365,14 +1365,14 @@ CVA6Cfg.NrCommitPorts
           end
         end
         // virtual supervisor registers
-        riscv::CSR_VSSTATUS: begin
+        riscv_pkg::CSR_VSSTATUS: begin
           if (CVA6Cfg.RVH) begin
             mask = ariane_pkg::SMODE_STATUS_WRITE_MASK[CVA6Cfg.XLEN-1:0];
             vsstatus_d = (vsstatus_q & ~{{64-CVA6Cfg.XLEN{1'b0}}, mask}) | {{64-CVA6Cfg.XLEN{1'b0}}, (csr_wdata & mask)};
             // hardwire to zero if floating point extension is not present
-            vsstatus_d.xs = riscv::Off;
+            vsstatus_d.xs = riscv_pkg::Off;
             if (!CVA6Cfg.FpPresent) begin
-              vsstatus_d.fs = riscv::Off;
+              vsstatus_d.fs = riscv_pkg::Off;
             end
             // this instruction has side-effects
             flush_o = 1'b1;
@@ -1380,19 +1380,19 @@ CVA6Cfg.NrCommitPorts
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_VSIE:
+        riscv_pkg::CSR_VSIE:
         if (CVA6Cfg.RVH) mie_d = (mie_q & ~hideleg_q) | ((csr_wdata << 1) & hideleg_q);
         else update_access_exception = 1'b1;
-        riscv::CSR_VSIP: begin
+        riscv_pkg::CSR_VSIP: begin
           if (CVA6Cfg.RVH) begin
             // only the virtual supervisor software interrupt is write-able, iff delegated
-            mask  = CVA6Cfg.XLEN'(riscv::MIP_VSSIP) & hideleg_q;
+            mask  = CVA6Cfg.XLEN'(riscv_pkg::MIP_VSSIP) & hideleg_q;
             mip_d = (mip_q & ~mask) | ((csr_wdata << 1) & mask);
           end else begin
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_VSTVEC: begin
+        riscv_pkg::CSR_VSTVEC: begin
           if (CVA6Cfg.RVH) begin
             vstvec_d = {csr_wdata[CVA6Cfg.XLEN-1:2], 1'b0, csr_wdata[0]};
             // Vectored mode: BASE is 256-byte aligned, as the interrupt entry
@@ -1402,24 +1402,24 @@ CVA6Cfg.NrCommitPorts
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_VSSCRATCH:
+        riscv_pkg::CSR_VSSCRATCH:
         if (CVA6Cfg.RVH) vsscratch_d = csr_wdata;
         else update_access_exception = 1'b1;
-        riscv::CSR_VSEPC:
+        riscv_pkg::CSR_VSEPC:
         // bit[1] stays writable only with RVC; without RVC (IALIGN=32) vsepc[1:0] are always zero
         if (CVA6Cfg.RVH)
           vsepc_d = {csr_wdata[CVA6Cfg.XLEN-1:2], csr_wdata[1] & CVA6Cfg.RVC, 1'b0};
         else update_access_exception = 1'b1;
-        riscv::CSR_VSCAUSE:
+        riscv_pkg::CSR_VSCAUSE:
         if (CVA6Cfg.RVH) vscause_d = csr_wdata;
         else update_access_exception = 1'b1;
-        riscv::CSR_VSTVAL:
+        riscv_pkg::CSR_VSTVAL:
         if (CVA6Cfg.RVH) vstval_d = csr_wdata;
         else update_access_exception = 1'b1;
         // virtual supervisor address translation and protection
-        riscv::CSR_VSATP: begin
+        riscv_pkg::CSR_VSATP: begin
           if (CVA6Cfg.RVH) begin
-            if (priv_lvl_o == riscv::PRIV_LVL_S && hstatus_q.vtvm && v_q) begin
+            if (priv_lvl_o == riscv_pkg::PRIV_LVL_S && hstatus_q.vtvm && v_q) begin
               virtual_update_access_exception = 1'b1;
             end else begin
               vsatp = satp_t'(csr_wdata);
@@ -1438,21 +1438,21 @@ CVA6Cfg.NrCommitPorts
           end
         end
         // sstatus is a subset of mstatus - mask it accordingly
-        riscv::CSR_SSTATUS: begin
+        riscv_pkg::CSR_SSTATUS: begin
           if (CVA6Cfg.RVS) begin
             mask = ariane_pkg::SMODE_STATUS_WRITE_MASK[CVA6Cfg.XLEN-1:0];
             mstatus_d = (mstatus_q & ~{{64-CVA6Cfg.XLEN{1'b0}}, mask}) | {{64-CVA6Cfg.XLEN{1'b0}}, (csr_wdata & mask)};
             // hardwire to zero if floating point extension is not present
             if (!CVA6Cfg.FpPresent) begin
-              mstatus_d.fs = riscv::Off;
+              mstatus_d.fs = riscv_pkg::Off;
             end
             // hardwire to zero if vector extension is not present
             if (!CVA6Cfg.RVV) begin
-              mstatus_d.vs = riscv::Off;
+              mstatus_d.vs = riscv_pkg::Off;
             end
             // If h-extension is not enabled, priv level HS is reserved
             if (!CVA6Cfg.RVH) begin
-              if (mstatus_d.mpp == riscv::PRIV_LVL_HS) begin
+              if (mstatus_d.mpp == riscv_pkg::PRIV_LVL_HS) begin
                 mstatus_d.mpp = mstatus_q.mpp;
               end
             end
@@ -1464,7 +1464,7 @@ CVA6Cfg.NrCommitPorts
         end
         // even machine mode interrupts can be visible and set-able to supervisor
         // if the corresponding bit in mideleg is set
-        riscv::CSR_SIE: begin
+        riscv_pkg::CSR_SIE: begin
           if (CVA6Cfg.RVS) begin
             mask  = (CVA6Cfg.RVH) ? mideleg_q & ~HS_DELEG_INTERRUPTS[CVA6Cfg.XLEN-1:0] : mideleg_q;
             // the mideleg makes sure only delegate-able register (and therefore also only implemented registers) are written
@@ -1474,45 +1474,45 @@ CVA6Cfg.NrCommitPorts
           end
         end
 
-        riscv::CSR_SIP: begin
+        riscv_pkg::CSR_SIP: begin
           if (CVA6Cfg.RVS) begin
             // only the supervisor software interrupt is write-able, iff delegated
-            mask  = CVA6Cfg.XLEN'(riscv::MIP_SSIP) & mideleg_q;
+            mask  = CVA6Cfg.XLEN'(riscv_pkg::MIP_SSIP) & mideleg_q;
             mip_d = (mip_q & ~mask) | (csr_wdata & mask);
           end else begin
             update_access_exception = 1'b1;
           end
         end
 
-        riscv::CSR_STVEC:
+        riscv_pkg::CSR_STVEC:
         if (CVA6Cfg.RVS) begin
           stvec_d = {csr_wdata[CVA6Cfg.XLEN-1:2], 1'b0, csr_wdata[0]};
           // Vectored mode: BASE is 256-byte aligned, as the interrupt entry
           // writes the cause in bits [7:2]
           if (csr_wdata[0]) stvec_d[7:2] = '0;
         end else update_access_exception = 1'b1;
-        riscv::CSR_SCOUNTEREN:
+        riscv_pkg::CSR_SCOUNTEREN:
         if (CVA6Cfg.RVS) scounteren_d = {{CVA6Cfg.XLEN - 32{1'b0}}, csr_wdata[31:0]};
         else update_access_exception = 1'b1;
-        riscv::CSR_SSCRATCH:
+        riscv_pkg::CSR_SSCRATCH:
         if (CVA6Cfg.RVS) sscratch_d = csr_wdata;
         else update_access_exception = 1'b1;
-        riscv::CSR_SEPC:
+        riscv_pkg::CSR_SEPC:
         // bit[1] stays writable only with RVC; without RVC (IALIGN=32) sepc[1:0] are always zero
         if (CVA6Cfg.RVS)
           sepc_d = {csr_wdata[CVA6Cfg.XLEN-1:2], csr_wdata[1] & CVA6Cfg.RVC, 1'b0};
         else update_access_exception = 1'b1;
-        riscv::CSR_SCAUSE:
+        riscv_pkg::CSR_SCAUSE:
         if (CVA6Cfg.RVS) scause_d = csr_wdata;
         else update_access_exception = 1'b1;
-        riscv::CSR_STVAL:
+        riscv_pkg::CSR_STVAL:
         if (CVA6Cfg.RVS && CVA6Cfg.TvalEn) stval_d = csr_wdata;
         else update_access_exception = 1'b1;
         // supervisor address translation and protection
-        riscv::CSR_SATP: begin
+        riscv_pkg::CSR_SATP: begin
           if (CVA6Cfg.RVS) begin
             // intercept SATP writes if in S-Mode and TVM is enabled
-            if (priv_lvl_o == riscv::PRIV_LVL_S && mstatus_q.tvm) update_access_exception = 1'b1;
+            if (priv_lvl_o == riscv_pkg::PRIV_LVL_S && mstatus_q.tvm) update_access_exception = 1'b1;
             else begin
               satp = satp_t'(csr_wdata);
               // only make ASID_LEN - 1 bit stick, that way software can figure out how many ASID bits are supported
@@ -1529,14 +1529,14 @@ CVA6Cfg.NrCommitPorts
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_SENVCFG: begin
+        riscv_pkg::CSR_SENVCFG: begin
           if (CVA6Cfg.RVS) begin
             fiom_d = csr_wdata[0];
             if (CVA6Cfg.RVZiCbom) begin
               unique case (csr_wdata[5:4])
-                2'b00:   scbie_d = riscv::CBIE_ILLEGAL;
-                2'b01:   scbie_d = riscv::CBIE_FLUSH;
-                2'b11:   scbie_d = riscv::CBIE_INVAL;
+                2'b00:   scbie_d = riscv_pkg::CBIE_ILLEGAL;
+                2'b01:   scbie_d = riscv_pkg::CBIE_FLUSH;
+                2'b11:   scbie_d = riscv_pkg::CBIE_INVAL;
                 default: scbie_d = scbie_q;
               endcase
               scbcfe_d = csr_wdata[6];
@@ -1546,7 +1546,7 @@ CVA6Cfg.NrCommitPorts
           end
         end
         //hypervisor mode registers
-        riscv::CSR_HSTATUS: begin
+        riscv_pkg::CSR_HSTATUS: begin
           if (CVA6Cfg.RVH) begin
             mask = ariane_pkg::HSTATUS_WRITE_MASK[CVA6Cfg.XLEN-1:0];
             hstatus_d = (hstatus_q & ~{{64-CVA6Cfg.XLEN{1'b0}}, mask}) | {{64-CVA6Cfg.XLEN{1'b0}}, (csr_wdata & mask)};
@@ -1557,35 +1557,35 @@ CVA6Cfg.NrCommitPorts
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_HEDELEG: begin
+        riscv_pkg::CSR_HEDELEG: begin
           if (CVA6Cfg.RVH) begin
-            mask = (1 << riscv::INSTR_ADDR_MISALIGNED) |
-               (1 << riscv::INSTR_ACCESS_FAULT) |
-               (1 << riscv::ILLEGAL_INSTR) |
-               (1 << riscv::BREAKPOINT) |
-               (1 << riscv::LD_ADDR_MISALIGNED) |
-               (1 << riscv::LD_ACCESS_FAULT) |
-               (1 << riscv::ST_ADDR_MISALIGNED) |
-               (1 << riscv::ST_ACCESS_FAULT) |
-               (1 << riscv::ENV_CALL_UMODE) |
-               (1 << riscv::INSTR_PAGE_FAULT) |
-               (1 << riscv::LOAD_PAGE_FAULT) |
-               (1 << riscv::STORE_PAGE_FAULT) |
-               (1 << riscv::SOFTWARE_CHECK) |
-               (1 << riscv::HARDWARE_ERROR);
+            mask = (1 << riscv_pkg::INSTR_ADDR_MISALIGNED) |
+               (1 << riscv_pkg::INSTR_ACCESS_FAULT) |
+               (1 << riscv_pkg::ILLEGAL_INSTR) |
+               (1 << riscv_pkg::BREAKPOINT) |
+               (1 << riscv_pkg::LD_ADDR_MISALIGNED) |
+               (1 << riscv_pkg::LD_ACCESS_FAULT) |
+               (1 << riscv_pkg::ST_ADDR_MISALIGNED) |
+               (1 << riscv_pkg::ST_ACCESS_FAULT) |
+               (1 << riscv_pkg::ENV_CALL_UMODE) |
+               (1 << riscv_pkg::INSTR_PAGE_FAULT) |
+               (1 << riscv_pkg::LOAD_PAGE_FAULT) |
+               (1 << riscv_pkg::STORE_PAGE_FAULT) |
+               (1 << riscv_pkg::SOFTWARE_CHECK) |
+               (1 << riscv_pkg::HARDWARE_ERROR);
             hedeleg_d = (hedeleg_q & ~mask) | (csr_wdata & mask);
           end else begin
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_HIDELEG: begin
+        riscv_pkg::CSR_HIDELEG: begin
           if (CVA6Cfg.RVH) begin
             hideleg_d = (hideleg_q & ~VS_DELEG_INTERRUPTS[CVA6Cfg.XLEN-1:0]) | (csr_wdata & VS_DELEG_INTERRUPTS[CVA6Cfg.XLEN-1:0]);
           end else begin
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_HIE: begin
+        riscv_pkg::CSR_HIE: begin
           if (CVA6Cfg.RVH) begin
             mask  = HS_DELEG_INTERRUPTS[CVA6Cfg.XLEN-1:0];
             mie_d = (mie_q & ~mask) | (csr_wdata & mask);
@@ -1593,15 +1593,15 @@ CVA6Cfg.NrCommitPorts
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_HIP: begin
+        riscv_pkg::CSR_HIP: begin
           if (CVA6Cfg.RVH) begin
-            mask  = CVA6Cfg.XLEN'(riscv::MIP_VSSIP);
+            mask  = CVA6Cfg.XLEN'(riscv_pkg::MIP_VSSIP);
             mip_d = (mip_q & ~mask) | (csr_wdata & mask);
           end else begin
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_HVIP: begin
+        riscv_pkg::CSR_HVIP: begin
           if (CVA6Cfg.RVH) begin
             mask  = VS_DELEG_INTERRUPTS[CVA6Cfg.XLEN-1:0];
             mip_d = (mip_q & ~mask) | (csr_wdata & mask);
@@ -1609,21 +1609,21 @@ CVA6Cfg.NrCommitPorts
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_HCOUNTEREN: begin
+        riscv_pkg::CSR_HCOUNTEREN: begin
           if (CVA6Cfg.RVH) begin
             hcounteren_d = {{CVA6Cfg.XLEN - 32{1'b0}}, csr_wdata[31:0]};
           end else begin
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_HTVAL: begin
+        riscv_pkg::CSR_HTVAL: begin
           if (CVA6Cfg.RVH) begin
             htval_d = {{CVA6Cfg.XLEN - CVA6Cfg.GPLEN + 2{1'b0}}, csr_wdata[CVA6Cfg.GPLEN-3:0]};
           end else begin
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_HTINST: begin
+        riscv_pkg::CSR_HTINST: begin
           if (CVA6Cfg.RVH) begin
             htinst_d = {{CVA6Cfg.XLEN - 32{1'b0}}, csr_wdata[31:0]};
           end else begin
@@ -1631,15 +1631,15 @@ CVA6Cfg.NrCommitPorts
           end
         end
         //TODO Hyp: implement hgeie write
-        riscv::CSR_HGEIE: begin
+        riscv_pkg::CSR_HGEIE: begin
           if (!CVA6Cfg.RVH) begin
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_HGATP: begin
+        riscv_pkg::CSR_HGATP: begin
           if (CVA6Cfg.RVH) begin
             // intercept HGATP writes if in HS-Mode and TVM is enabled
-            if (priv_lvl_o == riscv::PRIV_LVL_S && !v_q && mstatus_q.tvm)
+            if (priv_lvl_o == riscv_pkg::PRIV_LVL_S && !v_q && mstatus_q.tvm)
               update_access_exception = 1'b1;
             else begin
               hgatp = hgatp_t'(csr_wdata);
@@ -1661,14 +1661,14 @@ CVA6Cfg.NrCommitPorts
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_HENVCFG: begin
+        riscv_pkg::CSR_HENVCFG: begin
           if (CVA6Cfg.RVH) begin
             fiom_d = csr_wdata[0];
             if (CVA6Cfg.RVZiCbom) begin
               unique case (csr_wdata[5:4])
-                2'b00:   hcbie_d = riscv::CBIE_ILLEGAL;
-                2'b01:   hcbie_d = riscv::CBIE_FLUSH;
-                2'b11:   hcbie_d = riscv::CBIE_INVAL;
+                2'b00:   hcbie_d = riscv_pkg::CBIE_ILLEGAL;
+                2'b01:   hcbie_d = riscv_pkg::CBIE_FLUSH;
+                2'b11:   hcbie_d = riscv_pkg::CBIE_INVAL;
                 default: hcbie_d = hcbie_q;
               endcase
               hcbcfe_d = csr_wdata[6];
@@ -1677,7 +1677,7 @@ CVA6Cfg.NrCommitPorts
             update_access_exception = 1'b1;
           end
         end
-        riscv::CSR_MSTATUS: begin
+        riscv_pkg::CSR_MSTATUS: begin
           mstatus_d = {{64 - CVA6Cfg.XLEN{1'b0}}, csr_wdata};
           // On RV32, MBE, SBE, GVA and MPV are in mstatush, which a write of
           // mstatus leaves alone.
@@ -1687,34 +1687,34 @@ CVA6Cfg.NrCommitPorts
             mstatus_d.gva = mstatus_q.gva;
             mstatus_d.mpv = mstatus_q.mpv;
           end
-          mstatus_d.xs = riscv::Off;
+          mstatus_d.xs = riscv_pkg::Off;
           if (!CVA6Cfg.FpPresent) begin
-            mstatus_d.fs = riscv::Off;
+            mstatus_d.fs = riscv_pkg::Off;
           end
           if (!CVA6Cfg.RVV) begin
-            mstatus_d.vs = riscv::Off;
+            mstatus_d.vs = riscv_pkg::Off;
           end
           if (!CVA6Cfg.RVS) begin
-            mstatus_d.sie  = riscv::Off;
-            mstatus_d.spie = riscv::Off;
-            mstatus_d.spp  = riscv::Off;
-            mstatus_d.sum  = riscv::Off;
-            mstatus_d.mxr  = riscv::Off;
-            mstatus_d.tvm  = riscv::Off;
-            mstatus_d.tsr  = riscv::Off;
+            mstatus_d.sie  = riscv_pkg::Off;
+            mstatus_d.spie = riscv_pkg::Off;
+            mstatus_d.spp  = riscv_pkg::Off;
+            mstatus_d.sum  = riscv_pkg::Off;
+            mstatus_d.mxr  = riscv_pkg::Off;
+            mstatus_d.tvm  = riscv_pkg::Off;
+            mstatus_d.tsr  = riscv_pkg::Off;
           end
           if (!CVA6Cfg.RVU) begin
-            mstatus_d.tw   = riscv::Off;
-            mstatus_d.mprv = riscv::Off;
+            mstatus_d.tw   = riscv_pkg::Off;
+            mstatus_d.mprv = riscv_pkg::Off;
           end
           if (!CVA6Cfg.RVH) begin
             mstatus_d.mpv = 1'b0;
             mstatus_d.gva = 1'b0;
           end
           // PRIV_LVL_HS (2'b10) is never a legal MPP encoding, even with RVH
-          if ((mstatus_d.mpp == riscv::PRIV_LVL_HS) |
-              (!CVA6Cfg.RVS & mstatus_d.mpp == riscv::PRIV_LVL_S) |
-              (!CVA6Cfg.RVU & mstatus_d.mpp == riscv::PRIV_LVL_U)) begin
+          if ((mstatus_d.mpp == riscv_pkg::PRIV_LVL_HS) |
+              (!CVA6Cfg.RVS & mstatus_d.mpp == riscv_pkg::PRIV_LVL_S) |
+              (!CVA6Cfg.RVU & mstatus_d.mpp == riscv_pkg::PRIV_LVL_U)) begin
             mstatus_d.mpp = mstatus_q.mpp;
           end
           mstatus_d.wpri4 = '0;
@@ -1730,10 +1730,10 @@ CVA6Cfg.NrCommitPorts
           // this register has side-effects on other registers, flush the pipeline
           flush_o         = 1'b1;
         end
-        riscv::CSR_MSTATUSH: begin
+        riscv_pkg::CSR_MSTATUSH: begin
           if (CVA6Cfg.IS_XLEN32) begin
             // MBE, SBE and UBE as for CSR_MSTATUS
-            mstatus_d.mbe = CVA6Cfg.BigEndianEn && ((csr_wdata & CVA6Cfg.XLEN'(riscv::MSTATUSH_MBE)) != 0);
+            mstatus_d.mbe = CVA6Cfg.BigEndianEn && ((csr_wdata & CVA6Cfg.XLEN'(riscv_pkg::MSTATUSH_MBE)) != 0);
             mstatus_d.sbe = CVA6Cfg.BigEndianEn && CVA6Cfg.RVS && mstatus_d.mbe;
             mstatus_d.ube = CVA6Cfg.BigEndianEn && CVA6Cfg.RVU && mstatus_d.mbe;
             // this register has side-effects on other registers, flush the pipeline
@@ -1743,28 +1743,28 @@ CVA6Cfg.NrCommitPorts
           end
         end
         // MISA is WARL (Write Any Value, Reads Legal Value)
-        riscv::CSR_MISA: ;
+        riscv_pkg::CSR_MISA: ;
         // machine exception delegation register
         // 0 - 15 exceptions supported
-        riscv::CSR_MEDELEG: begin
+        riscv_pkg::CSR_MEDELEG: begin
           if (CVA6Cfg.RVS) begin
-            mask = (1 << riscv::INSTR_ADDR_MISALIGNED) |
-                             (1 << riscv::INSTR_ACCESS_FAULT) |
-                             (1 << riscv::ILLEGAL_INSTR) |
-                             (1 << riscv::BREAKPOINT) |
-                             (1 << riscv::LD_ADDR_MISALIGNED) |
-                             (1 << riscv::LD_ACCESS_FAULT) |
-                             (1 << riscv::ST_ADDR_MISALIGNED) |
-                             (1 << riscv::ST_ACCESS_FAULT) |
-                             (1 << riscv::ENV_CALL_UMODE) |
-                             ((CVA6Cfg.RVH ? 1 : 0) << riscv::ENV_CALL_VSMODE) |
-                             (1 << riscv::INSTR_PAGE_FAULT) |
-                             (1 << riscv::LOAD_PAGE_FAULT) |
-                             (1 << riscv::STORE_PAGE_FAULT) |
-                             ((CVA6Cfg.RVH ? 1 : 0)  << riscv::INSTR_GUEST_PAGE_FAULT) |
-                             ((CVA6Cfg.RVH ? 1 : 0)  << riscv::LOAD_GUEST_PAGE_FAULT) |
-                             ((CVA6Cfg.RVH ? 1 : 0)  << riscv::VIRTUAL_INSTRUCTION) |
-                             ((CVA6Cfg.RVH ? 1 : 0)  << riscv::STORE_GUEST_PAGE_FAULT);
+            mask = (1 << riscv_pkg::INSTR_ADDR_MISALIGNED) |
+                             (1 << riscv_pkg::INSTR_ACCESS_FAULT) |
+                             (1 << riscv_pkg::ILLEGAL_INSTR) |
+                             (1 << riscv_pkg::BREAKPOINT) |
+                             (1 << riscv_pkg::LD_ADDR_MISALIGNED) |
+                             (1 << riscv_pkg::LD_ACCESS_FAULT) |
+                             (1 << riscv_pkg::ST_ADDR_MISALIGNED) |
+                             (1 << riscv_pkg::ST_ACCESS_FAULT) |
+                             (1 << riscv_pkg::ENV_CALL_UMODE) |
+                             ((CVA6Cfg.RVH ? 1 : 0) << riscv_pkg::ENV_CALL_VSMODE) |
+                             (1 << riscv_pkg::INSTR_PAGE_FAULT) |
+                             (1 << riscv_pkg::LOAD_PAGE_FAULT) |
+                             (1 << riscv_pkg::STORE_PAGE_FAULT) |
+                             ((CVA6Cfg.RVH ? 1 : 0)  << riscv_pkg::INSTR_GUEST_PAGE_FAULT) |
+                             ((CVA6Cfg.RVH ? 1 : 0)  << riscv_pkg::LOAD_GUEST_PAGE_FAULT) |
+                             ((CVA6Cfg.RVH ? 1 : 0)  << riscv_pkg::VIRTUAL_INSTRUCTION) |
+                             ((CVA6Cfg.RVH ? 1 : 0)  << riscv_pkg::STORE_GUEST_PAGE_FAULT);
             medeleg_d = (medeleg_q & ~mask) | (csr_wdata & mask);
           end else begin
             update_access_exception = 1'b1;
@@ -1772,11 +1772,11 @@ CVA6Cfg.NrCommitPorts
         end
         // machine interrupt delegation register
         // we do not support user interrupt delegation
-        riscv::CSR_MIDELEG: begin
+        riscv_pkg::CSR_MIDELEG: begin
           if (CVA6Cfg.RVS) begin
-            mask = CVA6Cfg.XLEN'(riscv::MIP_SSIP)
-                    | CVA6Cfg.XLEN'(riscv::MIP_STIP)
-                    | CVA6Cfg.XLEN'(riscv::MIP_SEIP);
+            mask = CVA6Cfg.XLEN'(riscv_pkg::MIP_SSIP)
+                    | CVA6Cfg.XLEN'(riscv_pkg::MIP_STIP)
+                    | CVA6Cfg.XLEN'(riscv_pkg::MIP_SEIP);
             if (CVA6Cfg.RVH) begin
               mideleg_d = (mideleg_q & ~mask) | (csr_wdata & mask) | HS_DELEG_INTERRUPTS[CVA6Cfg.XLEN-1:0];
             end else begin
@@ -1787,238 +1787,238 @@ CVA6Cfg.NrCommitPorts
           end
         end
         // mask the register so that unsupported interrupts can never be set
-        riscv::CSR_MIE: begin
+        riscv_pkg::CSR_MIE: begin
           if (CVA6Cfg.RVH) begin
             mask = HS_DELEG_INTERRUPTS[CVA6Cfg.XLEN-1:0]
-                    | CVA6Cfg.XLEN'(riscv::MIP_SSIP)
-                    | CVA6Cfg.XLEN'(riscv::MIP_STIP)
-                    | CVA6Cfg.XLEN'(riscv::MIP_SEIP)
-                    | CVA6Cfg.XLEN'(riscv::MIP_MSIP)
-                    | CVA6Cfg.XLEN'(riscv::MIP_MTIP)
-                    | CVA6Cfg.XLEN'(riscv::MIP_MEIP);
+                    | CVA6Cfg.XLEN'(riscv_pkg::MIP_SSIP)
+                    | CVA6Cfg.XLEN'(riscv_pkg::MIP_STIP)
+                    | CVA6Cfg.XLEN'(riscv_pkg::MIP_SEIP)
+                    | CVA6Cfg.XLEN'(riscv_pkg::MIP_MSIP)
+                    | CVA6Cfg.XLEN'(riscv_pkg::MIP_MTIP)
+                    | CVA6Cfg.XLEN'(riscv_pkg::MIP_MEIP);
           end else begin
             if (CVA6Cfg.RVS) begin
-              mask = CVA6Cfg.XLEN'(riscv::MIP_SSIP)
-                      | CVA6Cfg.XLEN'(riscv::MIP_STIP)
-                      | CVA6Cfg.XLEN'(riscv::MIP_SEIP)
-                      | CVA6Cfg.XLEN'(riscv::MIP_MSIP)
-                      | CVA6Cfg.XLEN'(riscv::MIP_MTIP)
-                      | CVA6Cfg.XLEN'(riscv::MIP_MEIP);
+              mask = CVA6Cfg.XLEN'(riscv_pkg::MIP_SSIP)
+                      | CVA6Cfg.XLEN'(riscv_pkg::MIP_STIP)
+                      | CVA6Cfg.XLEN'(riscv_pkg::MIP_SEIP)
+                      | CVA6Cfg.XLEN'(riscv_pkg::MIP_MSIP)
+                      | CVA6Cfg.XLEN'(riscv_pkg::MIP_MTIP)
+                      | CVA6Cfg.XLEN'(riscv_pkg::MIP_MEIP);
             end else begin
               if (CVA6Cfg.SoftwareInterruptEn) begin
-                mask = CVA6Cfg.XLEN'(riscv::MIP_MSIP)  // same shift as MSIE
-                | CVA6Cfg.XLEN'(riscv::MIP_MTIP)  // same shift as MTIE
-                | CVA6Cfg.XLEN'(riscv::MIP_MEIP);  // same shift as MEIE
+                mask = CVA6Cfg.XLEN'(riscv_pkg::MIP_MSIP)  // same shift as MSIE
+                | CVA6Cfg.XLEN'(riscv_pkg::MIP_MTIP)  // same shift as MTIE
+                | CVA6Cfg.XLEN'(riscv_pkg::MIP_MEIP);  // same shift as MEIE
               end else begin
-                mask = CVA6Cfg.XLEN'(riscv::MIP_MTIP)  // same shift as MTIE
-                | CVA6Cfg.XLEN'(riscv::MIP_MEIP);  // same shift as MEIE
+                mask = CVA6Cfg.XLEN'(riscv_pkg::MIP_MTIP)  // same shift as MTIE
+                | CVA6Cfg.XLEN'(riscv_pkg::MIP_MEIP);  // same shift as MEIE
               end
             end
           end
           mie_d = (mie_q & ~mask) | (csr_wdata & mask); // we only support supervisor and M-mode interrupts
         end
 
-        riscv::CSR_MTVEC: begin
+        riscv_pkg::CSR_MTVEC: begin
           if (!Vectored) mtvec_d = {csr_wdata[CVA6Cfg.XLEN-1:2], 1'b0, Vectored};
           // we are in vector mode, this implementation requires the additional
           // alignment constraint of 64 * 4 bytes
           else
             mtvec_d = {csr_wdata[CVA6Cfg.XLEN-1:8], 7'b0, Vectored};
         end
-        riscv::CSR_MCOUNTEREN: begin
+        riscv_pkg::CSR_MCOUNTEREN: begin
           if (CVA6Cfg.RVU) mcounteren_d = {{CVA6Cfg.XLEN - 32{1'b0}}, csr_wdata[31:0]};
           else update_access_exception = 1'b1;
         end
 
-        riscv::CSR_MSCRATCH: mscratch_d = csr_wdata;
+        riscv_pkg::CSR_MSCRATCH: mscratch_d = csr_wdata;
         // bit[1] stays writable only with RVC; without RVC (IALIGN=32) mepc[1:0] are always zero
-        riscv::CSR_MEPC:
+        riscv_pkg::CSR_MEPC:
         mepc_d = (CVA6Cfg.SdtrigEtrigger && sdtrig_etrigger_context_saved_valid && mret) ? sdtrig_etrigger_context_mepc
         : {csr_wdata[CVA6Cfg.XLEN-1:2], csr_wdata[1] & CVA6Cfg.RVC, 1'b0};
-        riscv::CSR_MCAUSE:
+        riscv_pkg::CSR_MCAUSE:
         mcause_d = (CVA6Cfg.SdtrigEtrigger && sdtrig_etrigger_context_saved_valid && mret) ? sdtrig_etrigger_context_mcause : {csr_wdata[CVA6Cfg.XLEN - 1], {CVA6Cfg.XLEN - 6{1'b0}}, csr_wdata[4:0]};
-        riscv::CSR_MTVAL: begin
+        riscv_pkg::CSR_MTVAL: begin
           if (CVA6Cfg.TvalEn)
             mtval_d = (CVA6Cfg.SdtrigEtrigger && sdtrig_etrigger_context_saved_valid && mret) ? sdtrig_etrigger_context_mtval : csr_wdata;
         end
-        riscv::CSR_MTINST:
+        riscv_pkg::CSR_MTINST:
         if (CVA6Cfg.RVH) mtinst_d = {{CVA6Cfg.XLEN - 32{1'b0}}, csr_wdata[31:0]};
         else update_access_exception = 1'b1;
-        riscv::CSR_MTVAL2:
+        riscv_pkg::CSR_MTVAL2:
         if (CVA6Cfg.RVH)
           mtval2_d = {{CVA6Cfg.XLEN - CVA6Cfg.GPLEN + 2{1'b0}}, csr_wdata[CVA6Cfg.GPLEN-3:0]};
         else update_access_exception = 1'b1;
-        riscv::CSR_MIP: begin
+        riscv_pkg::CSR_MIP: begin
           if (CVA6Cfg.RVH) begin
-            mask = CVA6Cfg.XLEN'(riscv::MIP_SSIP)
-                    | CVA6Cfg.XLEN'(riscv::MIP_STIP)
-                    | CVA6Cfg.XLEN'(riscv::MIP_SEIP)
-                    | CVA6Cfg.XLEN'(riscv::MIP_VSSIP);
+            mask = CVA6Cfg.XLEN'(riscv_pkg::MIP_SSIP)
+                    | CVA6Cfg.XLEN'(riscv_pkg::MIP_STIP)
+                    | CVA6Cfg.XLEN'(riscv_pkg::MIP_SEIP)
+                    | CVA6Cfg.XLEN'(riscv_pkg::MIP_VSSIP);
           end else if (CVA6Cfg.RVS) begin
-            mask = CVA6Cfg.XLEN'(riscv::MIP_SSIP)
-                    | CVA6Cfg.XLEN'(riscv::MIP_STIP)
-                    | CVA6Cfg.XLEN'(riscv::MIP_SEIP);
+            mask = CVA6Cfg.XLEN'(riscv_pkg::MIP_SSIP)
+                    | CVA6Cfg.XLEN'(riscv_pkg::MIP_STIP)
+                    | CVA6Cfg.XLEN'(riscv_pkg::MIP_SEIP);
           end else begin
             mask = '0;
           end
           mip_d = (mip_q & ~mask) | (csr_wdata & mask);
         end
-        riscv::CSR_MENVCFG: begin
+        riscv_pkg::CSR_MENVCFG: begin
           if (CVA6Cfg.RVU) begin
             fiom_d = csr_wdata[0];
           end
           if (CVA6Cfg.RVZiCbom) begin
             unique case (csr_wdata[5:4])
-              2'b00:   mcbie_d = riscv::CBIE_ILLEGAL;
-              2'b01:   mcbie_d = riscv::CBIE_FLUSH;
-              2'b11:   mcbie_d = riscv::CBIE_INVAL;
+              2'b00:   mcbie_d = riscv_pkg::CBIE_ILLEGAL;
+              2'b01:   mcbie_d = riscv_pkg::CBIE_FLUSH;
+              2'b11:   mcbie_d = riscv_pkg::CBIE_INVAL;
               default: mcbie_d = mcbie_q;
             endcase
             mcbcfe_d = csr_wdata[6];
           end
         end
-        riscv::CSR_MENVCFGH: begin
+        riscv_pkg::CSR_MENVCFGH: begin
           if (!CVA6Cfg.RVU || !CVA6Cfg.IS_XLEN32) update_access_exception = 1'b1;
         end
-        riscv::CSR_MCOUNTINHIBIT:
+        riscv_pkg::CSR_MCOUNTINHIBIT:
         if (CVA6Cfg.PerfCounterEn)
           mcountinhibit_d = {csr_wdata[MHPMCounterNum+2:2], 1'b0, csr_wdata[0]};
         else mcountinhibit_d = '0;
         // performance counters
-        riscv::CSR_MCYCLE: cycle_d[CVA6Cfg.XLEN-1:0] = csr_wdata;
-        riscv::CSR_MCYCLEH:
+        riscv_pkg::CSR_MCYCLE: cycle_d[CVA6Cfg.XLEN-1:0] = csr_wdata;
+        riscv_pkg::CSR_MCYCLEH:
         if (CVA6Cfg.IS_XLEN32) cycle_d[63:32] = csr_wdata;
         else update_access_exception = 1'b1;
-        riscv::CSR_MINSTRET: instret_d[CVA6Cfg.XLEN-1:0] = csr_wdata;
-        riscv::CSR_MINSTRETH:
+        riscv_pkg::CSR_MINSTRET: instret_d[CVA6Cfg.XLEN-1:0] = csr_wdata;
+        riscv_pkg::CSR_MINSTRETH:
         if (CVA6Cfg.IS_XLEN32) instret_d[63:32] = csr_wdata;
         else update_access_exception = 1'b1;
         //Event Selector
-        riscv::CSR_MHPM_EVENT_3,
-                riscv::CSR_MHPM_EVENT_4,
-                riscv::CSR_MHPM_EVENT_5,
-                riscv::CSR_MHPM_EVENT_6,
-                riscv::CSR_MHPM_EVENT_7,
-                riscv::CSR_MHPM_EVENT_8,
-                riscv::CSR_MHPM_EVENT_9,
-                riscv::CSR_MHPM_EVENT_10,
-                riscv::CSR_MHPM_EVENT_11,
-                riscv::CSR_MHPM_EVENT_12,
-                riscv::CSR_MHPM_EVENT_13,
-                riscv::CSR_MHPM_EVENT_14,
-                riscv::CSR_MHPM_EVENT_15,
-                riscv::CSR_MHPM_EVENT_16,
-                riscv::CSR_MHPM_EVENT_17,
-                riscv::CSR_MHPM_EVENT_18,
-                riscv::CSR_MHPM_EVENT_19,
-                riscv::CSR_MHPM_EVENT_20,
-                riscv::CSR_MHPM_EVENT_21,
-                riscv::CSR_MHPM_EVENT_22,
-                riscv::CSR_MHPM_EVENT_23,
-                riscv::CSR_MHPM_EVENT_24,
-                riscv::CSR_MHPM_EVENT_25,
-                riscv::CSR_MHPM_EVENT_26,
-                riscv::CSR_MHPM_EVENT_27,
-                riscv::CSR_MHPM_EVENT_28,
-                riscv::CSR_MHPM_EVENT_29,
-                riscv::CSR_MHPM_EVENT_30,
-                riscv::CSR_MHPM_EVENT_31 :     begin
+        riscv_pkg::CSR_MHPM_EVENT_3,
+                riscv_pkg::CSR_MHPM_EVENT_4,
+                riscv_pkg::CSR_MHPM_EVENT_5,
+                riscv_pkg::CSR_MHPM_EVENT_6,
+                riscv_pkg::CSR_MHPM_EVENT_7,
+                riscv_pkg::CSR_MHPM_EVENT_8,
+                riscv_pkg::CSR_MHPM_EVENT_9,
+                riscv_pkg::CSR_MHPM_EVENT_10,
+                riscv_pkg::CSR_MHPM_EVENT_11,
+                riscv_pkg::CSR_MHPM_EVENT_12,
+                riscv_pkg::CSR_MHPM_EVENT_13,
+                riscv_pkg::CSR_MHPM_EVENT_14,
+                riscv_pkg::CSR_MHPM_EVENT_15,
+                riscv_pkg::CSR_MHPM_EVENT_16,
+                riscv_pkg::CSR_MHPM_EVENT_17,
+                riscv_pkg::CSR_MHPM_EVENT_18,
+                riscv_pkg::CSR_MHPM_EVENT_19,
+                riscv_pkg::CSR_MHPM_EVENT_20,
+                riscv_pkg::CSR_MHPM_EVENT_21,
+                riscv_pkg::CSR_MHPM_EVENT_22,
+                riscv_pkg::CSR_MHPM_EVENT_23,
+                riscv_pkg::CSR_MHPM_EVENT_24,
+                riscv_pkg::CSR_MHPM_EVENT_25,
+                riscv_pkg::CSR_MHPM_EVENT_26,
+                riscv_pkg::CSR_MHPM_EVENT_27,
+                riscv_pkg::CSR_MHPM_EVENT_28,
+                riscv_pkg::CSR_MHPM_EVENT_29,
+                riscv_pkg::CSR_MHPM_EVENT_30,
+                riscv_pkg::CSR_MHPM_EVENT_31 :     begin
           perf_we_o   = 1'b1;
           perf_data_o = csr_wdata;
         end
 
-        riscv::CSR_MHPM_COUNTER_3,
-                riscv::CSR_MHPM_COUNTER_4,
-                riscv::CSR_MHPM_COUNTER_5,
-                riscv::CSR_MHPM_COUNTER_6,
-                riscv::CSR_MHPM_COUNTER_7,
-                riscv::CSR_MHPM_COUNTER_8,
-                riscv::CSR_MHPM_COUNTER_9,
-                riscv::CSR_MHPM_COUNTER_10,
-                riscv::CSR_MHPM_COUNTER_11,
-                riscv::CSR_MHPM_COUNTER_12,
-                riscv::CSR_MHPM_COUNTER_13,
-                riscv::CSR_MHPM_COUNTER_14,
-                riscv::CSR_MHPM_COUNTER_15,
-                riscv::CSR_MHPM_COUNTER_16,
-                riscv::CSR_MHPM_COUNTER_17,
-                riscv::CSR_MHPM_COUNTER_18,
-                riscv::CSR_MHPM_COUNTER_19,
-                riscv::CSR_MHPM_COUNTER_20,
-                riscv::CSR_MHPM_COUNTER_21,
-                riscv::CSR_MHPM_COUNTER_22,
-                riscv::CSR_MHPM_COUNTER_23,
-                riscv::CSR_MHPM_COUNTER_24,
-                riscv::CSR_MHPM_COUNTER_25,
-                riscv::CSR_MHPM_COUNTER_26,
-                riscv::CSR_MHPM_COUNTER_27,
-                riscv::CSR_MHPM_COUNTER_28,
-                riscv::CSR_MHPM_COUNTER_29,
-                riscv::CSR_MHPM_COUNTER_30,
-                riscv::CSR_MHPM_COUNTER_31 :  begin
+        riscv_pkg::CSR_MHPM_COUNTER_3,
+                riscv_pkg::CSR_MHPM_COUNTER_4,
+                riscv_pkg::CSR_MHPM_COUNTER_5,
+                riscv_pkg::CSR_MHPM_COUNTER_6,
+                riscv_pkg::CSR_MHPM_COUNTER_7,
+                riscv_pkg::CSR_MHPM_COUNTER_8,
+                riscv_pkg::CSR_MHPM_COUNTER_9,
+                riscv_pkg::CSR_MHPM_COUNTER_10,
+                riscv_pkg::CSR_MHPM_COUNTER_11,
+                riscv_pkg::CSR_MHPM_COUNTER_12,
+                riscv_pkg::CSR_MHPM_COUNTER_13,
+                riscv_pkg::CSR_MHPM_COUNTER_14,
+                riscv_pkg::CSR_MHPM_COUNTER_15,
+                riscv_pkg::CSR_MHPM_COUNTER_16,
+                riscv_pkg::CSR_MHPM_COUNTER_17,
+                riscv_pkg::CSR_MHPM_COUNTER_18,
+                riscv_pkg::CSR_MHPM_COUNTER_19,
+                riscv_pkg::CSR_MHPM_COUNTER_20,
+                riscv_pkg::CSR_MHPM_COUNTER_21,
+                riscv_pkg::CSR_MHPM_COUNTER_22,
+                riscv_pkg::CSR_MHPM_COUNTER_23,
+                riscv_pkg::CSR_MHPM_COUNTER_24,
+                riscv_pkg::CSR_MHPM_COUNTER_25,
+                riscv_pkg::CSR_MHPM_COUNTER_26,
+                riscv_pkg::CSR_MHPM_COUNTER_27,
+                riscv_pkg::CSR_MHPM_COUNTER_28,
+                riscv_pkg::CSR_MHPM_COUNTER_29,
+                riscv_pkg::CSR_MHPM_COUNTER_30,
+                riscv_pkg::CSR_MHPM_COUNTER_31 :  begin
           perf_we_o   = 1'b1;
           perf_data_o = csr_wdata;
         end
 
-        riscv::CSR_MHPM_COUNTER_3H,
-                riscv::CSR_MHPM_COUNTER_4H,
-                riscv::CSR_MHPM_COUNTER_5H,
-                riscv::CSR_MHPM_COUNTER_6H,
-                riscv::CSR_MHPM_COUNTER_7H,
-                riscv::CSR_MHPM_COUNTER_8H,
-                riscv::CSR_MHPM_COUNTER_9H,
-                riscv::CSR_MHPM_COUNTER_10H,
-                riscv::CSR_MHPM_COUNTER_11H,
-                riscv::CSR_MHPM_COUNTER_12H,
-                riscv::CSR_MHPM_COUNTER_13H,
-                riscv::CSR_MHPM_COUNTER_14H,
-                riscv::CSR_MHPM_COUNTER_15H,
-                riscv::CSR_MHPM_COUNTER_16H,
-                riscv::CSR_MHPM_COUNTER_17H,
-                riscv::CSR_MHPM_COUNTER_18H,
-                riscv::CSR_MHPM_COUNTER_19H,
-                riscv::CSR_MHPM_COUNTER_20H,
-                riscv::CSR_MHPM_COUNTER_21H,
-                riscv::CSR_MHPM_COUNTER_22H,
-                riscv::CSR_MHPM_COUNTER_23H,
-                riscv::CSR_MHPM_COUNTER_24H,
-                riscv::CSR_MHPM_COUNTER_25H,
-                riscv::CSR_MHPM_COUNTER_26H,
-                riscv::CSR_MHPM_COUNTER_27H,
-                riscv::CSR_MHPM_COUNTER_28H,
-                riscv::CSR_MHPM_COUNTER_29H,
-                riscv::CSR_MHPM_COUNTER_30H,
-                riscv::CSR_MHPM_COUNTER_31H :  begin
+        riscv_pkg::CSR_MHPM_COUNTER_3H,
+                riscv_pkg::CSR_MHPM_COUNTER_4H,
+                riscv_pkg::CSR_MHPM_COUNTER_5H,
+                riscv_pkg::CSR_MHPM_COUNTER_6H,
+                riscv_pkg::CSR_MHPM_COUNTER_7H,
+                riscv_pkg::CSR_MHPM_COUNTER_8H,
+                riscv_pkg::CSR_MHPM_COUNTER_9H,
+                riscv_pkg::CSR_MHPM_COUNTER_10H,
+                riscv_pkg::CSR_MHPM_COUNTER_11H,
+                riscv_pkg::CSR_MHPM_COUNTER_12H,
+                riscv_pkg::CSR_MHPM_COUNTER_13H,
+                riscv_pkg::CSR_MHPM_COUNTER_14H,
+                riscv_pkg::CSR_MHPM_COUNTER_15H,
+                riscv_pkg::CSR_MHPM_COUNTER_16H,
+                riscv_pkg::CSR_MHPM_COUNTER_17H,
+                riscv_pkg::CSR_MHPM_COUNTER_18H,
+                riscv_pkg::CSR_MHPM_COUNTER_19H,
+                riscv_pkg::CSR_MHPM_COUNTER_20H,
+                riscv_pkg::CSR_MHPM_COUNTER_21H,
+                riscv_pkg::CSR_MHPM_COUNTER_22H,
+                riscv_pkg::CSR_MHPM_COUNTER_23H,
+                riscv_pkg::CSR_MHPM_COUNTER_24H,
+                riscv_pkg::CSR_MHPM_COUNTER_25H,
+                riscv_pkg::CSR_MHPM_COUNTER_26H,
+                riscv_pkg::CSR_MHPM_COUNTER_27H,
+                riscv_pkg::CSR_MHPM_COUNTER_28H,
+                riscv_pkg::CSR_MHPM_COUNTER_29H,
+                riscv_pkg::CSR_MHPM_COUNTER_30H,
+                riscv_pkg::CSR_MHPM_COUNTER_31H :  begin
           perf_we_o = 1'b1;
           if (CVA6Cfg.IS_XLEN32) perf_data_o = csr_wdata;
           else update_access_exception = 1'b1;
         end
 
-        riscv::CSR_DCACHE:
+        riscv_pkg::CSR_DCACHE:
         dcache_d = {
           dcache_csr.eccPresent, dcache_csr.eccScrubberPresent, csr_wdata[CVA6Cfg.XLEN-3:0]
         };
-        riscv::CSR_ICACHE: icache_d = {{CVA6Cfg.XLEN - 1{1'b0}}, csr_wdata[0]};  // enable bit
+        riscv_pkg::CSR_ICACHE: icache_d = {{CVA6Cfg.XLEN - 1{1'b0}}, csr_wdata[0]};  // enable bit
         // PMP locked logic
         // 1. refuse to update any locked entry
         // 2. also refuse to update the entry below a locked TOR entry
         // Note that writes to pmpcfg below a locked TOR entry are valid
-        riscv::CSR_PMPCFG0,
-                riscv::CSR_PMPCFG1,
-                riscv::CSR_PMPCFG2,
-                riscv::CSR_PMPCFG3,
-                riscv::CSR_PMPCFG4,
-                riscv::CSR_PMPCFG5,
-                riscv::CSR_PMPCFG6,
-                riscv::CSR_PMPCFG7,
-                riscv::CSR_PMPCFG8,
-                riscv::CSR_PMPCFG9,
-                riscv::CSR_PMPCFG10,
-                riscv::CSR_PMPCFG11,
-                riscv::CSR_PMPCFG12,
-                riscv::CSR_PMPCFG13,
-                riscv::CSR_PMPCFG14,
-                riscv::CSR_PMPCFG15: begin
+        riscv_pkg::CSR_PMPCFG0,
+                riscv_pkg::CSR_PMPCFG1,
+                riscv_pkg::CSR_PMPCFG2,
+                riscv_pkg::CSR_PMPCFG3,
+                riscv_pkg::CSR_PMPCFG4,
+                riscv_pkg::CSR_PMPCFG5,
+                riscv_pkg::CSR_PMPCFG6,
+                riscv_pkg::CSR_PMPCFG7,
+                riscv_pkg::CSR_PMPCFG8,
+                riscv_pkg::CSR_PMPCFG9,
+                riscv_pkg::CSR_PMPCFG10,
+                riscv_pkg::CSR_PMPCFG11,
+                riscv_pkg::CSR_PMPCFG12,
+                riscv_pkg::CSR_PMPCFG13,
+                riscv_pkg::CSR_PMPCFG14,
+                riscv_pkg::CSR_PMPCFG15: begin
           // index is calculated using PMPCFG0 as the offset
 
           // if pmpcfg_index is not even and XLEN==64, raise exception
@@ -2030,77 +2030,77 @@ CVA6Cfg.NrCommitPorts
             end
           end
         end
-        riscv::CSR_PMPADDR0,
-                riscv::CSR_PMPADDR1,
-                riscv::CSR_PMPADDR2,
-                riscv::CSR_PMPADDR3,
-                riscv::CSR_PMPADDR4,
-                riscv::CSR_PMPADDR5,
-                riscv::CSR_PMPADDR6,
-                riscv::CSR_PMPADDR7,
-                riscv::CSR_PMPADDR8,
-                riscv::CSR_PMPADDR9,
-                riscv::CSR_PMPADDR10,
-                riscv::CSR_PMPADDR11,
-                riscv::CSR_PMPADDR12,
-                riscv::CSR_PMPADDR13,
-                riscv::CSR_PMPADDR14,
-                riscv::CSR_PMPADDR15,
-                riscv::CSR_PMPADDR16,
-                riscv::CSR_PMPADDR17,
-                riscv::CSR_PMPADDR18,
-                riscv::CSR_PMPADDR19,
-                riscv::CSR_PMPADDR20,
-                riscv::CSR_PMPADDR21,
-                riscv::CSR_PMPADDR22,
-                riscv::CSR_PMPADDR23,
-                riscv::CSR_PMPADDR24,
-                riscv::CSR_PMPADDR25,
-                riscv::CSR_PMPADDR26,
-                riscv::CSR_PMPADDR27,
-                riscv::CSR_PMPADDR28,
-                riscv::CSR_PMPADDR29,
-                riscv::CSR_PMPADDR30,
-                riscv::CSR_PMPADDR31,
-                riscv::CSR_PMPADDR32,
-                riscv::CSR_PMPADDR33,
-                riscv::CSR_PMPADDR34,
-                riscv::CSR_PMPADDR35,
-                riscv::CSR_PMPADDR36,
-                riscv::CSR_PMPADDR37,
-                riscv::CSR_PMPADDR38,
-                riscv::CSR_PMPADDR39,
-                riscv::CSR_PMPADDR40,
-                riscv::CSR_PMPADDR41,
-                riscv::CSR_PMPADDR42,
-                riscv::CSR_PMPADDR43,
-                riscv::CSR_PMPADDR44,
-                riscv::CSR_PMPADDR45,
-                riscv::CSR_PMPADDR46,
-                riscv::CSR_PMPADDR47,
-                riscv::CSR_PMPADDR48,
-                riscv::CSR_PMPADDR49,
-                riscv::CSR_PMPADDR50,
-                riscv::CSR_PMPADDR51,
-                riscv::CSR_PMPADDR52,
-                riscv::CSR_PMPADDR53,
-                riscv::CSR_PMPADDR54,
-                riscv::CSR_PMPADDR55,
-                riscv::CSR_PMPADDR56,
-                riscv::CSR_PMPADDR57,
-                riscv::CSR_PMPADDR58,
-                riscv::CSR_PMPADDR59,
-                riscv::CSR_PMPADDR60,
-                riscv::CSR_PMPADDR61,
-                riscv::CSR_PMPADDR62,
-                riscv::CSR_PMPADDR63: begin
+        riscv_pkg::CSR_PMPADDR0,
+                riscv_pkg::CSR_PMPADDR1,
+                riscv_pkg::CSR_PMPADDR2,
+                riscv_pkg::CSR_PMPADDR3,
+                riscv_pkg::CSR_PMPADDR4,
+                riscv_pkg::CSR_PMPADDR5,
+                riscv_pkg::CSR_PMPADDR6,
+                riscv_pkg::CSR_PMPADDR7,
+                riscv_pkg::CSR_PMPADDR8,
+                riscv_pkg::CSR_PMPADDR9,
+                riscv_pkg::CSR_PMPADDR10,
+                riscv_pkg::CSR_PMPADDR11,
+                riscv_pkg::CSR_PMPADDR12,
+                riscv_pkg::CSR_PMPADDR13,
+                riscv_pkg::CSR_PMPADDR14,
+                riscv_pkg::CSR_PMPADDR15,
+                riscv_pkg::CSR_PMPADDR16,
+                riscv_pkg::CSR_PMPADDR17,
+                riscv_pkg::CSR_PMPADDR18,
+                riscv_pkg::CSR_PMPADDR19,
+                riscv_pkg::CSR_PMPADDR20,
+                riscv_pkg::CSR_PMPADDR21,
+                riscv_pkg::CSR_PMPADDR22,
+                riscv_pkg::CSR_PMPADDR23,
+                riscv_pkg::CSR_PMPADDR24,
+                riscv_pkg::CSR_PMPADDR25,
+                riscv_pkg::CSR_PMPADDR26,
+                riscv_pkg::CSR_PMPADDR27,
+                riscv_pkg::CSR_PMPADDR28,
+                riscv_pkg::CSR_PMPADDR29,
+                riscv_pkg::CSR_PMPADDR30,
+                riscv_pkg::CSR_PMPADDR31,
+                riscv_pkg::CSR_PMPADDR32,
+                riscv_pkg::CSR_PMPADDR33,
+                riscv_pkg::CSR_PMPADDR34,
+                riscv_pkg::CSR_PMPADDR35,
+                riscv_pkg::CSR_PMPADDR36,
+                riscv_pkg::CSR_PMPADDR37,
+                riscv_pkg::CSR_PMPADDR38,
+                riscv_pkg::CSR_PMPADDR39,
+                riscv_pkg::CSR_PMPADDR40,
+                riscv_pkg::CSR_PMPADDR41,
+                riscv_pkg::CSR_PMPADDR42,
+                riscv_pkg::CSR_PMPADDR43,
+                riscv_pkg::CSR_PMPADDR44,
+                riscv_pkg::CSR_PMPADDR45,
+                riscv_pkg::CSR_PMPADDR46,
+                riscv_pkg::CSR_PMPADDR47,
+                riscv_pkg::CSR_PMPADDR48,
+                riscv_pkg::CSR_PMPADDR49,
+                riscv_pkg::CSR_PMPADDR50,
+                riscv_pkg::CSR_PMPADDR51,
+                riscv_pkg::CSR_PMPADDR52,
+                riscv_pkg::CSR_PMPADDR53,
+                riscv_pkg::CSR_PMPADDR54,
+                riscv_pkg::CSR_PMPADDR55,
+                riscv_pkg::CSR_PMPADDR56,
+                riscv_pkg::CSR_PMPADDR57,
+                riscv_pkg::CSR_PMPADDR58,
+                riscv_pkg::CSR_PMPADDR59,
+                riscv_pkg::CSR_PMPADDR60,
+                riscv_pkg::CSR_PMPADDR61,
+                riscv_pkg::CSR_PMPADDR62,
+                riscv_pkg::CSR_PMPADDR63: begin
           // index is calculated using PMPADDR0 as the offset
           // check if the entry or the entry above is locked
           // the successor entry only exists below the last pmpaddr_index, pmpcfg_q[64]
           // would be out of the declared array
           if (CVA6Cfg.NrPMPEntries == 0 || !pmpcfg_q[pmpaddr_index].locked) begin
             if (pmpaddr_index < 63) begin
-              if (!(pmpcfg_q[pmpaddr_index+1].locked && pmpcfg_q[pmpaddr_index+1].addr_mode == riscv::TOR)) begin
+              if (!(pmpcfg_q[pmpaddr_index+1].locked && pmpcfg_q[pmpaddr_index+1].addr_mode == riscv_pkg::TOR)) begin
                 pmpaddr_d[pmpaddr_index] = csr_wdata[CVA6Cfg.PLEN-3:0];
               end
             end else begin
@@ -2126,36 +2126,36 @@ CVA6Cfg.NrCommitPorts
     end
 
     if (CVA6Cfg.IS_XLEN64) begin
-      if (CVA6Cfg.RVS) mstatus_d.sxl = riscv::XLEN_64;
-      else mstatus_d.sxl = riscv::XLEN_NA;
-      if (CVA6Cfg.RVU) mstatus_d.uxl = riscv::XLEN_64;
-      else mstatus_d.uxl = riscv::XLEN_NA;
+      if (CVA6Cfg.RVS) mstatus_d.sxl = riscv_pkg::XLEN_64;
+      else mstatus_d.sxl = riscv_pkg::XLEN_NA;
+      if (CVA6Cfg.RVU) mstatus_d.uxl = riscv_pkg::XLEN_64;
+      else mstatus_d.uxl = riscv_pkg::XLEN_NA;
     end
     if (!CVA6Cfg.RVU) begin
-      mstatus_d.mpp = riscv::PRIV_LVL_M;
+      mstatus_d.mpp = riscv_pkg::PRIV_LVL_M;
     end
 
     if (CVA6Cfg.RVH) begin
-      hstatus_d.vsxl = riscv::XLEN_64;
-      vsstatus_d.uxl = riscv::XLEN_64;
+      hstatus_d.vsxl = riscv_pkg::XLEN_64;
+      vsstatus_d.uxl = riscv_pkg::XLEN_64;
     end
     // mark the floating point extension register as dirty
     if (CVA6Cfg.FpPresent && (dirty_fp_state_csr || dirty_fp_state_i)) begin
-      mstatus_d.fs = riscv::Dirty;
+      mstatus_d.fs = riscv_pkg::Dirty;
       if (CVA6Cfg.RVH) begin
         if (v_q) begin
-          vsstatus_d.fs = riscv::Dirty;
+          vsstatus_d.fs = riscv_pkg::Dirty;
         end
       end
     end
     // hardwired extension registers
     if (CVA6Cfg.RVS || CVA6Cfg.RVF) begin
-      mstatus_d.sd = (mstatus_d.xs == riscv::Dirty) | (mstatus_d.fs == riscv::Dirty);
+      mstatus_d.sd = (mstatus_d.xs == riscv_pkg::Dirty) | (mstatus_d.fs == riscv_pkg::Dirty);
     end else begin
-      mstatus_d.sd = riscv::Off;
+      mstatus_d.sd = riscv_pkg::Off;
     end
     if (CVA6Cfg.RVH) begin
-      vsstatus_d.sd = (vsstatus_d.xs == riscv::Dirty) | (vsstatus_d.fs == riscv::Dirty);
+      vsstatus_d.sd = (vsstatus_d.xs == riscv_pkg::Dirty) | (vsstatus_d.fs == riscv_pkg::Dirty);
     end
 
     // reserve PMPCFG bits 5 and 6 (hardwire to 0)
@@ -2171,26 +2171,26 @@ CVA6Cfg.NrCommitPorts
     // External Interrupts
     // ---------------------
     // Machine Mode External Interrupt Pending
-    mip_d[riscv::IRQ_M_EXT] = irq_i[0];
+    mip_d[riscv_pkg::IRQ_M_EXT] = irq_i[0];
     // Machine software interrupt
-    mip_d[riscv::IRQ_M_SOFT] = CVA6Cfg.SoftwareInterruptEn && ipi_i;
+    mip_d[riscv_pkg::IRQ_M_SOFT] = CVA6Cfg.SoftwareInterruptEn && ipi_i;
     // Timer interrupt pending, coming from platform timer
-    mip_d[riscv::IRQ_M_TIMER] = time_irq_i;
+    mip_d[riscv_pkg::IRQ_M_TIMER] = time_irq_i;
 
     // -----------------------
     // Manage Exception Stack
     // -----------------------
     // update exception CSRs
     // we got an exception update cause, pc and stval register
-    trap_to_priv_lvl = riscv::PRIV_LVL_M;
+    trap_to_priv_lvl = riscv_pkg::PRIV_LVL_M;
     trap_to_v = 1'b0;
     ebreak_to_debug = 1'b0;
-    if (CVA6Cfg.DebugEn && ex_i.valid && ex_i.cause == riscv::BREAKPOINT) begin
+    if (CVA6Cfg.DebugEn && ex_i.valid && ex_i.cause == riscv_pkg::BREAKPOINT) begin
       unique case (priv_lvl_o)
-        riscv::PRIV_LVL_M: ebreak_to_debug = dcsr_q.ebreakm;
-        riscv::PRIV_LVL_S:
+        riscv_pkg::PRIV_LVL_M: ebreak_to_debug = dcsr_q.ebreakm;
+        riscv_pkg::PRIV_LVL_S:
         if (CVA6Cfg.RVS) ebreak_to_debug = (CVA6Cfg.RVH && v_q) ? dcsr_q.ebreakvs : dcsr_q.ebreaks;
-        riscv::PRIV_LVL_U:
+        riscv_pkg::PRIV_LVL_U:
         if (CVA6Cfg.RVU) ebreak_to_debug = (CVA6Cfg.RVH && v_q) ? dcsr_q.ebreakvu : dcsr_q.ebreaku;
         default: ;
       endcase
@@ -2213,7 +2213,7 @@ CVA6Cfg.NrCommitPorts
             )-1:0]])) begin
           // traps never transition from a more-privileged mode to a less privileged mode
           // so if we are already in M mode, stay there
-          trap_to_priv_lvl = (priv_lvl_o == riscv::PRIV_LVL_M) ? riscv::PRIV_LVL_M : riscv::PRIV_LVL_S;
+          trap_to_priv_lvl = (priv_lvl_o == riscv_pkg::PRIV_LVL_M) ? riscv_pkg::PRIV_LVL_M : riscv_pkg::PRIV_LVL_S;
           if (CVA6Cfg.RVH) begin
             if ((ex_i.cause[CVA6Cfg.XLEN-1] && hideleg_q[ex_i.cause[$clog2(
                     CVA6Cfg.XLEN
@@ -2228,7 +2228,7 @@ CVA6Cfg.NrCommitPorts
       end
 
       // trap to supervisor mode
-      if (CVA6Cfg.RVS && trap_to_priv_lvl == riscv::PRIV_LVL_S) begin
+      if (CVA6Cfg.RVS && trap_to_priv_lvl == riscv_pkg::PRIV_LVL_S) begin
         if (CVA6Cfg.RVH && trap_to_v) begin
           // update sstatus
           vsstatus_d.sie = 1'b0;
@@ -2242,9 +2242,9 @@ CVA6Cfg.NrCommitPorts
           // set vstval
           vstval_d        = ((ariane_pkg::ZERO_TVAL
                              && (ex_i.cause inside {
-                             riscv::ILLEGAL_INSTR,
-                             riscv::BREAKPOINT,
-                             riscv::ENV_CALL_UMODE
+                             riscv_pkg::ILLEGAL_INSTR,
+                             riscv_pkg::BREAKPOINT,
+                             riscv_pkg::ENV_CALL_UMODE
                              })) || ex_i.cause[CVA6Cfg.XLEN-1]) ? '0 : ex_i.tval;
         end else begin
           // update sstatus
@@ -2259,24 +2259,24 @@ CVA6Cfg.NrCommitPorts
           // set mtval or stval
           stval_d        = ((ariane_pkg::ZERO_TVAL
                                   && (ex_i.cause inside {
-                                    riscv::ILLEGAL_INSTR,
-                                    riscv::BREAKPOINT,
-                                    riscv::ENV_CALL_UMODE,
-                                    riscv::ENV_CALL_SMODE,
-                                    riscv::ENV_CALL_MMODE
+                                    riscv_pkg::ILLEGAL_INSTR,
+                                    riscv_pkg::BREAKPOINT,
+                                    riscv_pkg::ENV_CALL_UMODE,
+                                    riscv_pkg::ENV_CALL_SMODE,
+                                    riscv_pkg::ENV_CALL_MMODE
                                   })) || ex_i.cause[CVA6Cfg.XLEN-1]) ? '0 : ex_i.tval;
           if (CVA6Cfg.RVH) begin
             htinst_d       = ((ariane_pkg::ZERO_TVAL
                               && (ex_i.cause inside {
-                                riscv::INSTR_ACCESS_FAULT,
-                                riscv::ILLEGAL_INSTR,
-                                riscv::BREAKPOINT,
-                                riscv::ENV_CALL_UMODE,
-                                riscv::ENV_CALL_SMODE,
-                                riscv::ENV_CALL_MMODE,
-                                riscv::INSTR_PAGE_FAULT,
-                                riscv::INSTR_GUEST_PAGE_FAULT,
-                                riscv::VIRTUAL_INSTRUCTION
+                                riscv_pkg::INSTR_ACCESS_FAULT,
+                                riscv_pkg::ILLEGAL_INSTR,
+                                riscv_pkg::BREAKPOINT,
+                                riscv_pkg::ENV_CALL_UMODE,
+                                riscv_pkg::ENV_CALL_SMODE,
+                                riscv_pkg::ENV_CALL_MMODE,
+                                riscv_pkg::INSTR_PAGE_FAULT,
+                                riscv_pkg::INSTR_GUEST_PAGE_FAULT,
+                                riscv_pkg::VIRTUAL_INSTRUCTION
                               })) || ex_i.cause[CVA6Cfg.XLEN-1]) ? '0 : {{CVA6Cfg.XLEN - 32 {1'b0}}, ex_i.tinst};
             hstatus_d.spvp = v_q ? priv_lvl_q[0] : hstatus_d.spvp;
             htval_d = {{CVA6Cfg.XLEN - CVA6Cfg.GPLEN + 2{1'b0}}, ex_i.tval2[CVA6Cfg.GPLEN-1:2]};
@@ -2301,11 +2301,11 @@ CVA6Cfg.NrCommitPorts
           end else begin
             mtval_d        = ((ariane_pkg::ZERO_TVAL
                                       && (ex_i.cause inside {
-                                        riscv::ILLEGAL_INSTR,
-                                        riscv::BREAKPOINT,
-                                        riscv::ENV_CALL_UMODE,
-                                        riscv::ENV_CALL_SMODE,
-                                        riscv::ENV_CALL_MMODE
+                                        riscv_pkg::ILLEGAL_INSTR,
+                                        riscv_pkg::BREAKPOINT,
+                                        riscv_pkg::ENV_CALL_UMODE,
+                                        riscv_pkg::ENV_CALL_SMODE,
+                                        riscv_pkg::ENV_CALL_MMODE
                                       })) || ex_i.cause[CVA6Cfg.XLEN-1]) ? '0 : ex_i.tval;
           end
         end else begin
@@ -2317,16 +2317,16 @@ CVA6Cfg.NrCommitPorts
           mstatus_d.mpv = v_q;
           mtinst_d       = ((ariane_pkg::ZERO_TVAL
                             && (ex_i.cause inside {
-                              riscv::INSTR_ADDR_MISALIGNED,
-                              riscv::INSTR_ACCESS_FAULT,
-                              riscv::ILLEGAL_INSTR,
-                              riscv::BREAKPOINT,
-                              riscv::ENV_CALL_UMODE,
-                              riscv::ENV_CALL_SMODE,
-                              riscv::ENV_CALL_MMODE,
-                              riscv::INSTR_PAGE_FAULT,
-                              riscv::INSTR_GUEST_PAGE_FAULT,
-                              riscv::VIRTUAL_INSTRUCTION
+                              riscv_pkg::INSTR_ADDR_MISALIGNED,
+                              riscv_pkg::INSTR_ACCESS_FAULT,
+                              riscv_pkg::ILLEGAL_INSTR,
+                              riscv_pkg::BREAKPOINT,
+                              riscv_pkg::ENV_CALL_UMODE,
+                              riscv_pkg::ENV_CALL_SMODE,
+                              riscv_pkg::ENV_CALL_MMODE,
+                              riscv_pkg::INSTR_PAGE_FAULT,
+                              riscv_pkg::INSTR_GUEST_PAGE_FAULT,
+                              riscv_pkg::VIRTUAL_INSTRUCTION
                             })) || ex_i.cause[CVA6Cfg.XLEN-1]) ? '0 : {{CVA6Cfg.XLEN - 32 {1'b0}}, ex_i.tinst};
           mtval2_d = {{CVA6Cfg.XLEN - CVA6Cfg.GPLEN + 2{1'b0}}, ex_i.tval2[CVA6Cfg.GPLEN-1:2]};
           mstatus_d.gva = ex_i.gva;
@@ -2357,23 +2357,23 @@ CVA6Cfg.NrCommitPorts
         // trigger module fired
 
         // caused by a breakpoint
-        if (ex_i.valid && ex_i.cause == riscv::BREAKPOINT) begin
+        if (ex_i.valid && ex_i.cause == riscv_pkg::BREAKPOINT) begin
           dcsr_d.prv = priv_lvl_o;
           // save virtualization mode bit
           dcsr_d.v   = (!CVA6Cfg.RVH) ? 1'b0 : v_q;
           // check that we actually want to enter debug depending on the privilege level we are currently in
           unique case (priv_lvl_o)
-            riscv::PRIV_LVL_M: begin
+            riscv_pkg::PRIV_LVL_M: begin
               debug_mode_d   = dcsr_q.ebreakm;
               set_debug_pc_o = dcsr_q.ebreakm;
             end
-            riscv::PRIV_LVL_S: begin
+            riscv_pkg::PRIV_LVL_S: begin
               if (CVA6Cfg.RVS) begin
                 debug_mode_d   = (CVA6Cfg.RVH && v_q) ? dcsr_q.ebreakvs : dcsr_q.ebreaks;
                 set_debug_pc_o = (CVA6Cfg.RVH && v_q) ? dcsr_q.ebreakvs : dcsr_q.ebreaks;
               end
             end
-            riscv::PRIV_LVL_U: begin
+            riscv_pkg::PRIV_LVL_U: begin
               if (CVA6Cfg.RVU) begin
                 debug_mode_d   = (CVA6Cfg.RVH && v_q) ? dcsr_q.ebreakvu : dcsr_q.ebreaku;
                 set_debug_pc_o = (CVA6Cfg.RVH && v_q) ? dcsr_q.ebreakvu : dcsr_q.ebreaku;
@@ -2387,7 +2387,7 @@ CVA6Cfg.NrCommitPorts
         end
 
         // we've got a debug request
-        if (ex_i.valid && ex_i.cause == riscv::DEBUG_REQUEST) begin
+        if (ex_i.valid && ex_i.cause == riscv_pkg::DEBUG_REQUEST) begin
           dcsr_d.prv = priv_lvl_o;
           dcsr_d.v = (!CVA6Cfg.RVH) ? 1'b0 : v_q;
           // save the PC
@@ -2430,7 +2430,7 @@ CVA6Cfg.NrCommitPorts
         end
       end
       // go in halt-state again when we encounter an exception
-      if (debug_mode && ex_i.valid && ex_i.cause == riscv::BREAKPOINT) begin
+      if (debug_mode && ex_i.valid && ex_i.cause == riscv_pkg::BREAKPOINT) begin
         set_debug_pc_o = 1'b1;
       end
     end
@@ -2441,7 +2441,7 @@ CVA6Cfg.NrCommitPorts
     // Set the address translation at which the load and stores should occur
     // we can use the previous values since changing the address translation will always involve a pipeline flush
     if (CVA6Cfg.RVH) begin
-      if (mprv && (mstatus_q.mpv == 1'b0) && (config_pkg::vm_mode_t'(satp_q.mode) == CVA6Cfg.MODE_SV) && (mstatus_q.mpp != riscv::PRIV_LVL_M)) begin
+      if (mprv && (mstatus_q.mpv == 1'b0) && (config_pkg::vm_mode_t'(satp_q.mode) == CVA6Cfg.MODE_SV) && (mstatus_q.mpp != riscv_pkg::PRIV_LVL_M)) begin
         en_ld_st_translation_d = 1'b1;
       end else if (mprv && (mstatus_q.mpv == 1'b1)) begin
         if (satp_mode_is_sv) begin
@@ -2463,7 +2463,7 @@ CVA6Cfg.NrCommitPorts
         en_ld_st_g_translation_d = en_g_translation_o;
       end
 
-      if (csr_hs_ld_st_inst_i) ld_st_priv_lvl_o = riscv::priv_lvl_t'(hstatus_q.spvp);
+      if (csr_hs_ld_st_inst_i) ld_st_priv_lvl_o = riscv_pkg::priv_lvl_t'(hstatus_q.spvp);
       else ld_st_priv_lvl_o = (mprv) ? mstatus_q.mpp : priv_lvl_o;
 
       ld_st_v_o = ((mprv ? mstatus_q.mpv : v_q) || (csr_hs_ld_st_inst_i));
@@ -2472,7 +2472,7 @@ CVA6Cfg.NrCommitPorts
 
       en_ld_st_g_translation_o = (en_ld_st_g_translation_q && !csr_hs_ld_st_inst_i) || (csr_hs_ld_st_inst_i && config_pkg::vm_mode_t'(hgatp_q.mode) == CVA6Cfg.MODE_SV && csr_hs_ld_st_inst_i);
     end else begin
-      if (CVA6Cfg.MmuPresent && mprv && satp_mode_is_sv && (mstatus_q.mpp != riscv::PRIV_LVL_M))
+      if (CVA6Cfg.MmuPresent && mprv && satp_mode_is_sv && (mstatus_q.mpp != riscv_pkg::PRIV_LVL_M))
         en_ld_st_translation_d = 1'b1;
       else  // otherwise we go with the regular settings
         en_ld_st_translation_d = en_translation_o;
@@ -2499,18 +2499,18 @@ CVA6Cfg.NrCommitPorts
       mstatus_d.mie = mstatus_q.mpie;
       // restore the previous privilege level
       priv_lvl_d    = mstatus_q.mpp;
-      mstatus_d.mpp = riscv::PRIV_LVL_M;
+      mstatus_d.mpp = riscv_pkg::PRIV_LVL_M;
       if (CVA6Cfg.RVU) begin
         // set mpp to user mode
-        mstatus_d.mpp = riscv::PRIV_LVL_U;
+        mstatus_d.mpp = riscv_pkg::PRIV_LVL_U;
       end
       // set mpie to 1
       mstatus_d.mpie = 1'b1;
       //  MPRV is cleared when the return leaves M-mode, hypervisor or not
-      if (mstatus_q.mpp != riscv::PRIV_LVL_M) mstatus_d.mprv = 1'b0;
+      if (mstatus_q.mpp != riscv_pkg::PRIV_LVL_M) mstatus_d.mprv = 1'b0;
       if (CVA6Cfg.RVH) begin
         // set virtualization mode, MPV is ignored when returning to M-mode
-        v_d           = (mstatus_q.mpp == riscv::PRIV_LVL_M) ? 1'b0 : mstatus_q.mpv;
+        v_d           = (mstatus_q.mpp == riscv_pkg::PRIV_LVL_M) ? 1'b0 : mstatus_q.mpv;
         //set mstatus mpv to false
         mstatus_d.mpv = 1'b0;
       end
@@ -2522,7 +2522,7 @@ CVA6Cfg.NrCommitPorts
       // return the previous supervisor interrupt enable flag
       mstatus_d.sie  = mstatus_q.spie;
       // restore the previous privilege level
-      priv_lvl_d     = riscv::priv_lvl_t'({1'b0, mstatus_q.spp});
+      priv_lvl_d     = riscv_pkg::priv_lvl_t'({1'b0, mstatus_q.spp});
       // set spp to user mode
       mstatus_d.spp  = 1'b0;
       // set spie to 1
@@ -2544,7 +2544,7 @@ CVA6Cfg.NrCommitPorts
         // return the previous supervisor interrupt enable flag
         vsstatus_d.sie  = vsstatus_q.spie;
         // restore the previous privilege level
-        priv_lvl_d      = riscv::priv_lvl_t'({1'b0, vsstatus_q.spp});
+        priv_lvl_d      = riscv_pkg::priv_lvl_t'({1'b0, vsstatus_q.spp});
         // set spp to user mode
         vsstatus_d.spp  = 1'b0;
         // set spie to 1
@@ -2558,11 +2558,11 @@ CVA6Cfg.NrCommitPorts
         // return from exception, IF doesn't care from where we are returning
         eret_o     = 1'b1;
         // restore the previous privilege level
-        priv_lvl_d = riscv::priv_lvl_t'(dcsr_q.prv);
+        priv_lvl_d = riscv_pkg::priv_lvl_t'(dcsr_q.prv);
         if (CVA6Cfg.RVH) begin
           // restore the previous virtualization mode, which is necessarily
           // false when the return is to M-mode
-          v_d = (dcsr_q.prv == riscv::PRIV_LVL_M) ? 1'b0 : dcsr_q.v;
+          v_d = (dcsr_q.prv == riscv_pkg::PRIV_LVL_M) ? 1'b0 : dcsr_q.v;
         end
         // actually return from debug mode
         debug_mode_d = 1'b0;
@@ -2630,20 +2630,20 @@ CVA6Cfg.NrCommitPorts
   // No need to check interrupts during single step if we don't support DEBUG mode
   if (CVA6Cfg.DebugEn) begin
     assign irq_ctrl_o.global_enable = ~(debug_mode) & (~dcsr_q.step | dcsr_q.stepie)
-                                      & ((mstatus_q.mie & (priv_lvl_o == riscv::PRIV_LVL_M | !CVA6Cfg.RVU))
-                                      | (CVA6Cfg.RVU & priv_lvl_o != riscv::PRIV_LVL_M));
+                                      & ((mstatus_q.mie & (priv_lvl_o == riscv_pkg::PRIV_LVL_M | !CVA6Cfg.RVU))
+                                      | (CVA6Cfg.RVU & priv_lvl_o != riscv_pkg::PRIV_LVL_M));
   end else begin
-    assign irq_ctrl_o.global_enable = (mstatus_q.mie & (priv_lvl_o == riscv::PRIV_LVL_M | !CVA6Cfg.RVU))
-                                      | (CVA6Cfg.RVU & priv_lvl_o != riscv::PRIV_LVL_M);
+    assign irq_ctrl_o.global_enable = (mstatus_q.mie & (priv_lvl_o == riscv_pkg::PRIV_LVL_M | !CVA6Cfg.RVU))
+                                      | (CVA6Cfg.RVU & priv_lvl_o != riscv_pkg::PRIV_LVL_M);
   end
 
   always_comb begin : privilege_check
     if (CVA6Cfg.RVH) begin
-      automatic riscv::priv_lvl_t access_priv;
-      automatic riscv::priv_lvl_t curr_priv;
+      automatic riscv_pkg::priv_lvl_t access_priv;
+      automatic riscv_pkg::priv_lvl_t curr_priv;
       automatic logic [SELECT_COUNTER_WIDTH-1:0] sel_cnt_en;
       // transforms S mode accesses into HS mode
-      access_priv = (priv_lvl_o == riscv::PRIV_LVL_S && !v_q) ? riscv::PRIV_LVL_HS : priv_lvl_o;
+      access_priv = (priv_lvl_o == riscv_pkg::PRIV_LVL_S && !v_q) ? riscv_pkg::PRIV_LVL_HS : priv_lvl_o;
       curr_priv = priv_lvl_o;
       sel_cnt_en = {{SELECT_COUNTER_WIDTH - 5{1'b0}}, csr_addr_i[4:0]};
       // -----------------
@@ -2655,7 +2655,7 @@ CVA6Cfg.NrCommitPorts
       // precedence over interrupts
       if (csr_op_i inside {CSR_WRITE, CSR_SET, CSR_CLEAR, CSR_READ}) begin
         if (access_priv < csr_addr.csr_decode.priv_lvl) begin
-          if (v_q && csr_addr.csr_decode.priv_lvl <= riscv::PRIV_LVL_HS)
+          if (v_q && csr_addr.csr_decode.priv_lvl <= riscv_pkg::PRIV_LVL_HS)
             virtual_privilege_violation = 1'b1;
           else privilege_violation = 1'b1;
         end
@@ -2666,37 +2666,37 @@ CVA6Cfg.NrCommitPorts
         // check counter-enabled counter CSR accesses
         // counter address range is C00 to C1F
         if (CVA6Cfg.RVZihpm) begin
-          if (csr_addr_i inside {[riscv::CSR_HPM_COUNTER_3 : riscv::CSR_HPM_COUNTER_31]} |
-              (CVA6Cfg.IS_XLEN32 && csr_addr_i inside {[riscv::CSR_HPM_COUNTER_3H : riscv::CSR_HPM_COUNTER_31H]})) begin
-            if (curr_priv == riscv::PRIV_LVL_S && CVA6Cfg.RVS) begin
+          if (csr_addr_i inside {[riscv_pkg::CSR_HPM_COUNTER_3 : riscv_pkg::CSR_HPM_COUNTER_31]} |
+              (CVA6Cfg.IS_XLEN32 && csr_addr_i inside {[riscv_pkg::CSR_HPM_COUNTER_3H : riscv_pkg::CSR_HPM_COUNTER_31H]})) begin
+            if (curr_priv == riscv_pkg::PRIV_LVL_S && CVA6Cfg.RVS) begin
               virtual_privilege_violation = v_q & mcounteren_q[sel_cnt_en] & ~hcounteren_q[sel_cnt_en];
               privilege_violation = ~mcounteren_q[sel_cnt_en];
-            end else if (priv_lvl_o == riscv::PRIV_LVL_U && CVA6Cfg.RVU) begin
+            end else if (priv_lvl_o == riscv_pkg::PRIV_LVL_U && CVA6Cfg.RVU) begin
               virtual_privilege_violation = v_q & mcounteren_q[sel_cnt_en] & ~hcounteren_q[sel_cnt_en];
               if (v_q) begin
                 privilege_violation = ~mcounteren_q[sel_cnt_en] & ~scounteren_q[sel_cnt_en] & hcounteren_q[sel_cnt_en];
               end else begin
                 privilege_violation = ~mcounteren_q[sel_cnt_en] & ~scounteren_q[sel_cnt_en];
               end
-            end else if (priv_lvl_o == riscv::PRIV_LVL_M) begin
+            end else if (priv_lvl_o == riscv_pkg::PRIV_LVL_M) begin
               privilege_violation = 1'b0;
             end
           end
         end
         if (CVA6Cfg.RVZicntr) begin
-          if (csr_addr_i inside {[riscv::CSR_CYCLE : riscv::CSR_INSTRET]} |
-              (CVA6Cfg.IS_XLEN32 && csr_addr_i inside {[riscv::CSR_CYCLEH : riscv::CSR_INSTRETH]})) begin
-            if (curr_priv == riscv::PRIV_LVL_S && CVA6Cfg.RVS) begin
+          if (csr_addr_i inside {[riscv_pkg::CSR_CYCLE : riscv_pkg::CSR_INSTRET]} |
+              (CVA6Cfg.IS_XLEN32 && csr_addr_i inside {[riscv_pkg::CSR_CYCLEH : riscv_pkg::CSR_INSTRETH]})) begin
+            if (curr_priv == riscv_pkg::PRIV_LVL_S && CVA6Cfg.RVS) begin
               virtual_privilege_violation = v_q & mcounteren_q[sel_cnt_en] & ~hcounteren_q[sel_cnt_en];
               privilege_violation = ~mcounteren_q[sel_cnt_en];
-            end else if (priv_lvl_o == riscv::PRIV_LVL_U && CVA6Cfg.RVU) begin
+            end else if (priv_lvl_o == riscv_pkg::PRIV_LVL_U && CVA6Cfg.RVU) begin
               virtual_privilege_violation = v_q & mcounteren_q[sel_cnt_en] & ~hcounteren_q[sel_cnt_en];
               if (v_q) begin
                 privilege_violation = ~mcounteren_q[sel_cnt_en] & ~scounteren_q[sel_cnt_en] & hcounteren_q[sel_cnt_en];
               end else begin
                 privilege_violation = ~mcounteren_q[sel_cnt_en] & ~scounteren_q[sel_cnt_en];
               end
-            end else if (priv_lvl_o == riscv::PRIV_LVL_M) begin
+            end else if (priv_lvl_o == riscv_pkg::PRIV_LVL_M) begin
               privilege_violation = 1'b0;
             end
           end
@@ -2710,7 +2710,7 @@ CVA6Cfg.NrCommitPorts
       // if we are reading or writing, check for the correct privilege level this has
       // precedence over interrupts
       if (csr_op_i inside {CSR_WRITE, CSR_SET, CSR_CLEAR, CSR_READ}) begin
-        if (CVA6Cfg.RVU && (riscv::priv_lvl_t'(priv_lvl_o & csr_addr.csr_decode.priv_lvl) != csr_addr.csr_decode.priv_lvl)) begin
+        if (CVA6Cfg.RVU && (riscv_pkg::priv_lvl_t'(priv_lvl_o & csr_addr.csr_decode.priv_lvl) != csr_addr.csr_decode.priv_lvl)) begin
           privilege_violation = 1'b1;
         end
         // check access to debug mode only CSRs
@@ -2720,25 +2720,25 @@ CVA6Cfg.NrCommitPorts
         // check counter-enabled counter CSR accesses
         // counter address range is C00 to C1F
         if (CVA6Cfg.RVZihpm) begin
-          if (csr_addr_i inside {[riscv::CSR_HPM_COUNTER_3 : riscv::CSR_HPM_COUNTER_31]} |
-              (CVA6Cfg.IS_XLEN32 && csr_addr_i inside {[riscv::CSR_HPM_COUNTER_3H : riscv::CSR_HPM_COUNTER_31H]})) begin
-            if (priv_lvl_o == riscv::PRIV_LVL_S && CVA6Cfg.RVS) begin
+          if (csr_addr_i inside {[riscv_pkg::CSR_HPM_COUNTER_3 : riscv_pkg::CSR_HPM_COUNTER_31]} |
+              (CVA6Cfg.IS_XLEN32 && csr_addr_i inside {[riscv_pkg::CSR_HPM_COUNTER_3H : riscv_pkg::CSR_HPM_COUNTER_31H]})) begin
+            if (priv_lvl_o == riscv_pkg::PRIV_LVL_S && CVA6Cfg.RVS) begin
               privilege_violation = ~mcounteren_q[csr_addr_i[4:0]];
-            end else if (priv_lvl_o == riscv::PRIV_LVL_U && CVA6Cfg.RVU) begin
+            end else if (priv_lvl_o == riscv_pkg::PRIV_LVL_U && CVA6Cfg.RVU) begin
               privilege_violation = ~mcounteren_q[csr_addr_i[4:0]] | ~scounteren_q[csr_addr_i[4:0]];
-            end else if (priv_lvl_o == riscv::PRIV_LVL_M) begin
+            end else if (priv_lvl_o == riscv_pkg::PRIV_LVL_M) begin
               privilege_violation = 1'b0;
             end
           end
         end
         if (CVA6Cfg.RVZicntr) begin
-          if (csr_addr_i inside {[riscv::CSR_CYCLE : riscv::CSR_INSTRET]} |
-              (CVA6Cfg.IS_XLEN32 && csr_addr_i inside {[riscv::CSR_CYCLEH : riscv::CSR_INSTRETH]})) begin
-            if (priv_lvl_o == riscv::PRIV_LVL_S && CVA6Cfg.RVS) begin
+          if (csr_addr_i inside {[riscv_pkg::CSR_CYCLE : riscv_pkg::CSR_INSTRET]} |
+              (CVA6Cfg.IS_XLEN32 && csr_addr_i inside {[riscv_pkg::CSR_CYCLEH : riscv_pkg::CSR_INSTRETH]})) begin
+            if (priv_lvl_o == riscv_pkg::PRIV_LVL_S && CVA6Cfg.RVS) begin
               privilege_violation = ~mcounteren_q[csr_addr_i[4:0]];
-            end else if (priv_lvl_o == riscv::PRIV_LVL_U && CVA6Cfg.RVU) begin
+            end else if (priv_lvl_o == riscv_pkg::PRIV_LVL_U && CVA6Cfg.RVU) begin
               privilege_violation = ~mcounteren_q[csr_addr_i[4:0]] | ~scounteren_q[csr_addr_i[4:0]];
-            end else if (priv_lvl_o == riscv::PRIV_LVL_M) begin
+            end else if (priv_lvl_o == riscv_pkg::PRIV_LVL_M) begin
               privilege_violation = 1'b0;
             end
           end
@@ -2759,20 +2759,20 @@ CVA6Cfg.NrCommitPorts
     // we got an exception in one of the processes above
     // throw an illegal instruction exception
     if (update_access_exception || read_access_exception) begin
-      csr_exception_o.cause = riscv::ILLEGAL_INSTR;
+      csr_exception_o.cause = riscv_pkg::ILLEGAL_INSTR;
       // we don't set the tval field as this will be set by the commit stage
       // this spares the extra wiring from commit to CSR and back to commit
       csr_exception_o.valid = 1'b1;
     end
 
     if (privilege_violation) begin
-      csr_exception_o.cause = riscv::ILLEGAL_INSTR;
+      csr_exception_o.cause = riscv_pkg::ILLEGAL_INSTR;
       csr_exception_o.valid = 1'b1;
     end
 
     if (CVA6Cfg.RVH) begin
       if (virtual_update_access_exception || virtual_read_access_exception || virtual_privilege_violation) begin
-        csr_exception_o.cause = riscv::VIRTUAL_INSTRUCTION;
+        csr_exception_o.cause = riscv_pkg::VIRTUAL_INSTRUCTION;
         csr_exception_o.valid = 1'b1;
       end
     end
@@ -2802,7 +2802,7 @@ CVA6Cfg.NrCommitPorts
     trap_vector_base_o = {mtvec_q[CVA6Cfg.VLEN-1:2], 2'b0};
     // output user mode stvec
     if (CVA6Cfg.RVS) begin
-      if (trap_to_priv_lvl == riscv::PRIV_LVL_S) begin
+      if (trap_to_priv_lvl == riscv_pkg::PRIV_LVL_S) begin
         trap_vector_base_o = (CVA6Cfg.RVH && trap_to_v) ? {vstvec_q[CVA6Cfg.VLEN-1:2], 2'b0} : {stvec_q[CVA6Cfg.VLEN-1:2], 2'b0};
       end
     end
@@ -2818,16 +2818,16 @@ CVA6Cfg.NrCommitPorts
     // privilege level we are jumping and whether the vectored mode is
     // activated for _that_ privilege level.
     if (ex_i.cause[CVA6Cfg.XLEN-1]) begin
-      if (((CVA6Cfg.RVS || CVA6Cfg.RVU) && trap_to_priv_lvl == riscv::PRIV_LVL_M && (!CVA6Cfg.DirectVecOnly && mtvec_q[0])) || (!CVA6Cfg.RVS && !CVA6Cfg.RVU && (!CVA6Cfg.DirectVecOnly && mtvec_q[0]))) begin
+      if (((CVA6Cfg.RVS || CVA6Cfg.RVU) && trap_to_priv_lvl == riscv_pkg::PRIV_LVL_M && (!CVA6Cfg.DirectVecOnly && mtvec_q[0])) || (!CVA6Cfg.RVS && !CVA6Cfg.RVU && (!CVA6Cfg.DirectVecOnly && mtvec_q[0]))) begin
         trap_vector_base_o[7:2] = ex_i.cause[5:0];
       end
       if (CVA6Cfg.RVS) begin
-        if (trap_to_priv_lvl == riscv::PRIV_LVL_S && !trap_to_v && stvec_q[0]) begin
+        if (trap_to_priv_lvl == riscv_pkg::PRIV_LVL_S && !trap_to_v && stvec_q[0]) begin
           trap_vector_base_o[7:2] = ex_i.cause[5:0];
         end
       end
       if (CVA6Cfg.RVH) begin
-        if (trap_to_priv_lvl == riscv::PRIV_LVL_S && trap_to_v && vstvec_q[0]) begin
+        if (trap_to_priv_lvl == riscv_pkg::PRIV_LVL_S && trap_to_v && vstvec_q[0]) begin
           trap_vector_base_o[7:2] = {ex_i.cause[5:2], 2'b01};
         end
       end
@@ -2858,13 +2858,13 @@ CVA6Cfg.NrCommitPorts
     csr_rdata_o = csr_rdata;
 
     unique case (conv_csr_addr.address)
-      riscv::CSR_MIP:
-      csr_rdata_o = csr_rdata | ({{CVA6Cfg.XLEN - 1{1'b0}}, CVA6Cfg.RVS && irq_i[1]} << riscv::IRQ_S_EXT);
+      riscv_pkg::CSR_MIP:
+      csr_rdata_o = csr_rdata | ({{CVA6Cfg.XLEN - 1{1'b0}}, CVA6Cfg.RVS && irq_i[1]} << riscv_pkg::IRQ_S_EXT);
       // in supervisor mode we also need to check whether we delegated this bit
-      riscv::CSR_SIP: begin
+      riscv_pkg::CSR_SIP: begin
         if (CVA6Cfg.RVS) begin
           csr_rdata_o = csr_rdata
-                              | ({{CVA6Cfg.XLEN-1{1'b0}}, (irq_i[1] & mideleg_q[riscv::IRQ_S_EXT])} << riscv::IRQ_S_EXT);
+                              | ({{CVA6Cfg.XLEN-1{1'b0}}, (irq_i[1] & mideleg_q[riscv_pkg::IRQ_S_EXT])} << riscv_pkg::IRQ_S_EXT);
         end
       end
       default: ;
@@ -2872,7 +2872,7 @@ CVA6Cfg.NrCommitPorts
   end
 
   // in debug mode we execute with privilege level M
-  assign priv_lvl_o = debug_mode ? riscv::PRIV_LVL_M : priv_lvl_q;
+  assign priv_lvl_o = debug_mode ? riscv_pkg::PRIV_LVL_M : priv_lvl_q;
   assign v_o = CVA6Cfg.RVH ? v_q : 1'b0;
   assign virtualization_off = CVA6Cfg.RVH ? !v_q : 1'b1;
   // FPU outputs
@@ -2902,9 +2902,9 @@ CVA6Cfg.NrCommitPorts
   assign vs_sum_o = CVA6Cfg.RVH ? vsstatus_q.sum : '0;
   assign hu_o = CVA6Cfg.RVH ? hstatus_q.hu : '0;
 
-  assign mcbie_o = CVA6Cfg.RVZiCbom ? mcbie_q : riscv::CBIE_ILLEGAL;
-  assign scbie_o = CVA6Cfg.RVZiCbom ? scbie_q : riscv::CBIE_ILLEGAL;
-  assign hcbie_o = CVA6Cfg.RVZiCbom ? hcbie_q : riscv::CBIE_ILLEGAL;
+  assign mcbie_o = CVA6Cfg.RVZiCbom ? mcbie_q : riscv_pkg::CBIE_ILLEGAL;
+  assign scbie_o = CVA6Cfg.RVZiCbom ? scbie_q : riscv_pkg::CBIE_ILLEGAL;
+  assign hcbie_o = CVA6Cfg.RVZiCbom ? hcbie_q : riscv_pkg::CBIE_ILLEGAL;
 
   assign mcbcfe_o = CVA6Cfg.RVZiCbom ? mcbcfe_q : 1'b0;
   assign scbcfe_o = CVA6Cfg.RVZiCbom ? scbcfe_q : 1'b0;
@@ -2912,15 +2912,15 @@ CVA6Cfg.NrCommitPorts
   // we support bare memory addressing and SV39
   if (CVA6Cfg.RVH) begin
     assign en_translation_o = (((config_pkg::vm_mode_t'(satp_q.mode) == CVA6Cfg.MODE_SV && !v_q) || (config_pkg::vm_mode_t'(vsatp_q.mode) == CVA6Cfg.MODE_SV && v_q)) &&
-                               priv_lvl_o != riscv::PRIV_LVL_M)
+                               priv_lvl_o != riscv_pkg::PRIV_LVL_M)
                               ? 1'b1
                               : 1'b0;
     assign en_g_translation_o = (config_pkg::vm_mode_t'(hgatp_q.mode) == CVA6Cfg.MODE_SV &&
-                               priv_lvl_o != riscv::PRIV_LVL_M && v_q)
+                               priv_lvl_o != riscv_pkg::PRIV_LVL_M && v_q)
                               ? 1'b1
                               : 1'b0;
   end else if (CVA6Cfg.RVU) begin
-    assign en_translation_o   = (satp_mode_is_sv && priv_lvl_o != riscv::PRIV_LVL_M) ? 1'b1 : 1'b0;
+    assign en_translation_o   = (satp_mode_is_sv && priv_lvl_o != riscv_pkg::PRIV_LVL_M) ? 1'b1 : 1'b0;
     assign en_g_translation_o = 1'b0;
   end else begin
     assign en_translation_o   = 1'b0;
@@ -2965,7 +2965,7 @@ CVA6Cfg.NrCommitPorts
   // sequential process
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (~rst_ni) begin
-      priv_lvl_q <= riscv::PRIV_LVL_M;
+      priv_lvl_q <= riscv_pkg::PRIV_LVL_M;
       // floating-point registers
       fcsr_q     <= '0;
       if (CVA6Cfg.RVZCMT) begin
@@ -2974,7 +2974,7 @@ CVA6Cfg.NrCommitPorts
       // debug signals
       if (CVA6Cfg.DebugEn) begin
         debug_mode_q <= 1'b0;
-        dcsr_q       <= '{xdebugver: 4'h4, prv: riscv::PRIV_LVL_M, default: '0};
+        dcsr_q       <= '{xdebugver: 4'h4, prv: riscv_pkg::PRIV_LVL_M, default: '0};
         dpc_q        <= '0;
         dscratch0_q  <= {CVA6Cfg.XLEN{1'b0}};
         dscratch1_q  <= {CVA6Cfg.XLEN{1'b0}};
@@ -2996,7 +2996,7 @@ CVA6Cfg.NrCommitPorts
       icache_q        <= {{CVA6Cfg.XLEN - 1{1'b0}}, 1'b1};
       mcountinhibit_q <= '0;
       if (CVA6Cfg.RVZiCbom) begin
-        mcbie_q  <= riscv::CBIE_INVAL;
+        mcbie_q  <= riscv_pkg::CBIE_INVAL;
         mcbcfe_q <= 1'b1;
       end
       // supervisor mode registers
@@ -3011,7 +3011,7 @@ CVA6Cfg.NrCommitPorts
         stval_q <= {CVA6Cfg.XLEN{1'b0}};
         satp_q <= {CVA6Cfg.XLEN{1'b0}};
         if (CVA6Cfg.RVZiCbom) begin
-          scbie_q  <= riscv::CBIE_INVAL;
+          scbie_q  <= riscv_pkg::CBIE_INVAL;
           scbcfe_q <= 1'b1;
         end
       end
@@ -3038,7 +3038,7 @@ CVA6Cfg.NrCommitPorts
         vsatp_q                  <= {CVA6Cfg.XLEN{1'b0}};
         en_ld_st_g_translation_q <= 1'b0;
         if (CVA6Cfg.RVZiCbom) begin
-          hcbie_q  <= riscv::CBIE_INVAL;
+          hcbie_q  <= riscv_pkg::CBIE_INVAL;
           hcbcfe_q <= 1'b1;
         end
       end
@@ -3055,7 +3055,7 @@ CVA6Cfg.NrCommitPorts
       // pmp
       for (int i = 0; i < 64; i++) begin
         if (CVA6Cfg.NrPMPEntries != 0 && i < CVA6Cfg.NrPMPEntries) begin
-          pmpcfg_q[i]  <= riscv::pmpcfg_t'(CVA6Cfg.PMPCfgRstVal[i]);
+          pmpcfg_q[i]  <= riscv_pkg::pmpcfg_t'(CVA6Cfg.PMPCfgRstVal[i]);
           pmpaddr_q[i] <= CVA6Cfg.PMPAddrRstVal[i][CVA6Cfg.PLEN-3:0];
         end else begin
           pmpcfg_q[i]  <= '0;
@@ -3163,7 +3163,7 @@ CVA6Cfg.NrCommitPorts
           // PMP locked logic is handled in the CSR write process above
           pmpcfg_next[i] = pmpcfg_d[i];
           // We only support >=8-byte granularity, NA4 is not supported
-          if ((!CVA6Cfg.PMPNapotEn && pmpcfg_d[i].addr_mode == riscv::NAPOT) ||pmpcfg_d[i].addr_mode == riscv::NA4) begin
+          if ((!CVA6Cfg.PMPNapotEn && pmpcfg_d[i].addr_mode == riscv_pkg::NAPOT) ||pmpcfg_d[i].addr_mode == riscv_pkg::NA4) begin
             pmpcfg_next[i].addr_mode = pmpcfg_q[i].addr_mode;
           end
           // Follow collective WARL spec for RWX fields

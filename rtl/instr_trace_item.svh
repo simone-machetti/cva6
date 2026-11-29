@@ -51,7 +51,7 @@ class instr_trace_item #(
 
     // constructor creating a new instruction trace item, e.g.: a single instruction with all relevant information
     function new (time simtime, longint unsigned cycle, scoreboard_entry_t sbe, logic [31:0] instr, logic [63:0] gp_reg_file [32],
-                logic [63:0] fp_reg_file [32], logic [63:0] result, logic dest_we_valid, logic dest_is_fp, logic [CVA6Cfg.PLEN-1:0] paddr, riscv::priv_lvl_t priv_lvl, logic debug_mode, bp_resolve_t bp);
+                logic [63:0] fp_reg_file [32], logic [63:0] result, logic dest_we_valid, logic dest_is_fp, logic [CVA6Cfg.PLEN-1:0] paddr, riscv_pkg::priv_lvl_t priv_lvl, logic debug_mode, bp_resolve_t bp);
         this.simtime  = simtime;
         this.cycle    = cycle;
         this.pc       = sbe.pc;
@@ -145,55 +145,55 @@ class instr_trace_item #(
 
     function string csrAddrToStr(logic [11:0] addr);
         case (addr)
-            riscv::CSR_FFLAGS:     return "fflags";
-            riscv::CSR_FRM:        return "frm";
-            riscv::CSR_FCSR:       return "fcsr";
-            riscv::CSR_SSTATUS:    return "sstatus";
-            riscv::CSR_SIE:        return "sie";
-            riscv::CSR_STVEC:      return "stvec";
-            riscv::CSR_SCOUNTEREN: return "scounteren";
-            riscv::CSR_SSCRATCH:   return "sscratch";
-            riscv::CSR_SEPC:       return "sepc";
-            riscv::CSR_SCAUSE:     return "scause";
-            riscv::CSR_STVAL:      return "stval";
-            riscv::CSR_SIP:        return "sip";
-            riscv::CSR_SATP:       return "satp";
+            riscv_pkg::CSR_FFLAGS:     return "fflags";
+            riscv_pkg::CSR_FRM:        return "frm";
+            riscv_pkg::CSR_FCSR:       return "fcsr";
+            riscv_pkg::CSR_SSTATUS:    return "sstatus";
+            riscv_pkg::CSR_SIE:        return "sie";
+            riscv_pkg::CSR_STVEC:      return "stvec";
+            riscv_pkg::CSR_SCOUNTEREN: return "scounteren";
+            riscv_pkg::CSR_SSCRATCH:   return "sscratch";
+            riscv_pkg::CSR_SEPC:       return "sepc";
+            riscv_pkg::CSR_SCAUSE:     return "scause";
+            riscv_pkg::CSR_STVAL:      return "stval";
+            riscv_pkg::CSR_SIP:        return "sip";
+            riscv_pkg::CSR_SATP:       return "satp";
 
-            riscv::CSR_MSTATUS:    return "mstatus";
-            riscv::CSR_MISA:       return "misa";
-            riscv::CSR_MEDELEG:    return "medeleg";
-            riscv::CSR_MIDELEG:    return "mideleg";
-            riscv::CSR_MIE:        return "mie";
-            riscv::CSR_MTVEC:      return "mtvec";
-            riscv::CSR_MCOUNTEREN: return "mcounteren";
-            riscv::CSR_MSCRATCH:   return "mscratch";
-            riscv::CSR_MEPC:       return "mepc";
-            riscv::CSR_MCAUSE:     return "mcause";
-            riscv::CSR_MTVAL:      return "mtval";
-            riscv::CSR_MIP:        return "mip";
-            riscv::CSR_PMPCFG0:    return "pmpcfg0";
-            riscv::CSR_PMPADDR0:   return "pmpaddr0";
-            riscv::CSR_MVENDORID:  return "mvendorid";
-            riscv::CSR_MARCHID:    return "marchid";
-            riscv::CSR_MIMPID:     return "mimpid";
-            riscv::CSR_MHARTID:    return "mhartid";
-            riscv::CSR_MCYCLE:     return "mcycle";
-            riscv::CSR_MINSTRET:   return "minstret";
+            riscv_pkg::CSR_MSTATUS:    return "mstatus";
+            riscv_pkg::CSR_MISA:       return "misa";
+            riscv_pkg::CSR_MEDELEG:    return "medeleg";
+            riscv_pkg::CSR_MIDELEG:    return "mideleg";
+            riscv_pkg::CSR_MIE:        return "mie";
+            riscv_pkg::CSR_MTVEC:      return "mtvec";
+            riscv_pkg::CSR_MCOUNTEREN: return "mcounteren";
+            riscv_pkg::CSR_MSCRATCH:   return "mscratch";
+            riscv_pkg::CSR_MEPC:       return "mepc";
+            riscv_pkg::CSR_MCAUSE:     return "mcause";
+            riscv_pkg::CSR_MTVAL:      return "mtval";
+            riscv_pkg::CSR_MIP:        return "mip";
+            riscv_pkg::CSR_PMPCFG0:    return "pmpcfg0";
+            riscv_pkg::CSR_PMPADDR0:   return "pmpaddr0";
+            riscv_pkg::CSR_MVENDORID:  return "mvendorid";
+            riscv_pkg::CSR_MARCHID:    return "marchid";
+            riscv_pkg::CSR_MIMPID:     return "mimpid";
+            riscv_pkg::CSR_MHARTID:    return "mhartid";
+            riscv_pkg::CSR_MCYCLE:     return "mcycle";
+            riscv_pkg::CSR_MINSTRET:   return "minstret";
 
-            riscv::CSR_TSELECT:    return "tselect";
-            riscv::CSR_TDATA1:     return "tdata1";
-            riscv::CSR_TDATA2:     return "tdata2";
-            riscv::CSR_TDATA3:     return "tdata3";
-            riscv::CSR_TINFO:      return "tinfo";
+            riscv_pkg::CSR_TSELECT:    return "tselect";
+            riscv_pkg::CSR_TDATA1:     return "tdata1";
+            riscv_pkg::CSR_TDATA2:     return "tdata2";
+            riscv_pkg::CSR_TDATA3:     return "tdata3";
+            riscv_pkg::CSR_TINFO:      return "tinfo";
 
-            riscv::CSR_DCSR:       return "dcsr";
-            riscv::CSR_DPC:        return "dpc";
-            riscv::CSR_DSCRATCH0:  return "dscratch0";
-            riscv::CSR_DSCRATCH1:  return "dscratch1";
+            riscv_pkg::CSR_DCSR:       return "dcsr";
+            riscv_pkg::CSR_DPC:        return "dpc";
+            riscv_pkg::CSR_DSCRATCH0:  return "dscratch0";
+            riscv_pkg::CSR_DSCRATCH1:  return "dscratch1";
 
-            riscv::CSR_CYCLE:      return "cycle";
-            riscv::CSR_TIME:       return "time";
-            riscv::CSR_INSTRET:    return "instret";
+            riscv_pkg::CSR_CYCLE:      return "cycle";
+            riscv_pkg::CSR_TIME:       return "time";
+            riscv_pkg::CSR_INSTRET:    return "instret";
 
             default:        return $sformatf("%0h", addr);
         endcase
@@ -218,7 +218,7 @@ class instr_trace_item #(
         logic [4:0] funct5 = instr[31:27];
         logic [2:0] rm     = instr[14:12];
 
-        if (opcode == riscv::OpcodeOpFp) begin
+        if (opcode == riscv_pkg::OpcodeOpFp) begin
             if (funct5 == 5'b11000) begin
                 // fcvt.*.* instructions that target an integer register
                 return 1'b1;
@@ -508,11 +508,11 @@ class instr_trace_item #(
     endfunction : printInstr
 
     // Return the current privilege level as a string
-    function string getPrivLevel(input riscv::priv_lvl_t priv_lvl);
+    function string getPrivLevel(input riscv_pkg::priv_lvl_t priv_lvl);
         case (priv_lvl)
-            riscv::PRIV_LVL_M: return "M";
-            riscv::PRIV_LVL_S: return "S";
-            riscv::PRIV_LVL_U: return "U";
+            riscv_pkg::PRIV_LVL_M: return "M";
+            riscv_pkg::PRIV_LVL_S: return "S";
+            riscv_pkg::PRIV_LVL_U: return "U";
         endcase
     endfunction : getPrivLevel
 
@@ -656,11 +656,11 @@ class instr_trace_item #(
 
     function string printJump(input string mnemonic);
         case (instr[6:0])
-            riscv::OpcodeJalr: begin
+            riscv_pkg::OpcodeJalr: begin
                 // is this a return?
                 if (rd == 'b0 && (rs1 == 'h1 || rs1 == 'h5)) return this.printMnemonic("ret");
             end
-            riscv::OpcodeJal: begin
+            riscv_pkg::OpcodeJal: begin
                 if (rd == 'b0) return this.printUJInstr("j");
             end
         endcase
@@ -714,7 +714,7 @@ class instr_trace_item #(
         // save the immediate for calculating the virtual address
         this.imm = sbe.result;
 
-        if (instr[6:0] == riscv::OpcodeLoadFp)
+        if (instr[6:0] == riscv_pkg::OpcodeLoadFp)
             return $sformatf("%-12s %4s, %0d(%s)", mnemonic, fpRegAddrToStr(rd), $signed(sbe.result), regAddrToStr(rs1));
         else
             return $sformatf("%-12s %4s, %0d(%s)", mnemonic, regAddrToStr(rd), $signed(sbe.result), regAddrToStr(rs1));
@@ -728,7 +728,7 @@ class instr_trace_item #(
         // save the immediate for calculating the virtual address
         this.imm = sbe.result;
 
-        if (instr[6:0] == riscv::OpcodeStoreFp)
+        if (instr[6:0] == riscv_pkg::OpcodeStoreFp)
             return $sformatf("%-12s %4s, %0d(%s)", mnemonic, fpRegAddrToStr(rs2), $signed(sbe.result), regAddrToStr(rs1));
         else
             return $sformatf("%-12s %4s, %0d(%s)", mnemonic, regAddrToStr(rs2), $signed(sbe.result), regAddrToStr(rs1));

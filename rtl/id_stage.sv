@@ -59,13 +59,13 @@ module id_stage #(
     input logic [CVA6Cfg.NrIssuePorts-1:0] issue_instr_ack_i,
     output logic [CVA6Cfg.NrIssuePorts-1:0] rvfi_is_compressed_o,
     // Current privilege level - CSR_REGFILE
-    input riscv::priv_lvl_t priv_lvl_i,
+    input riscv_pkg::priv_lvl_t priv_lvl_i,
     // Current virtualization mode - CSR_REGFILE
     input logic v_i,
     // Floating point extension status - CSR_REGFILE
-    input riscv::xs_t fs_i,
+    input riscv_pkg::xs_t fs_i,
     // Floating point extension virtual status - CSR_REGFILE
-    input riscv::xs_t vfs_i,
+    input riscv_pkg::xs_t vfs_i,
     // Floating point dynamic rounding mode - CSR_REGFILE
     input logic [2:0] frm_i,
     // Level sensitive (async) interrupts - SUBSYSTEM
@@ -85,11 +85,11 @@ module id_stage #(
     // Hypervisor user mode - CSR_REGFILE
     input logic hu_i,
     // machine-mode cache block invalidate enable - CSR_REGFILE
-    input riscv::cbie_t mcbie_i,
+    input riscv_pkg::cbie_t mcbie_i,
     // supervisor-mode cache block invalidate enable - CSR_REGFILE
-    input riscv::cbie_t scbie_i,
+    input riscv_pkg::cbie_t scbie_i,
     // hypervisor-mode cache block invalidate enable - CSR_REGFILE
-    input riscv::cbie_t hcbie_i,
+    input riscv_pkg::cbie_t hcbie_i,
     // machine-mode clean/flush cache block invalidate enable - CSR_REGFILE
     input logic mcbcfe_i,
     // supervisor-mode clean/flush cache block invalidate enable - CSR_REGFILE
