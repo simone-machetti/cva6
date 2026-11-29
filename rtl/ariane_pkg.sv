@@ -257,7 +257,7 @@ package ariane_pkg;
   localparam int unsigned DCACHE_INDEX_WIDTH = $clog2(`CONFIG_L1D_SIZE / DCACHE_SET_ASSOC);
   localparam int unsigned DCACHE_TAG_WIDTH = riscv::PLEN - DCACHE_INDEX_WIDTH;
   localparam int unsigned DCACHE_USER_LINE_WIDTH = (AXI_USER_WIDTH == 1) ? 4 : 128;  // in bit
-  localparam int unsigned DCACHE_USER_WIDTH = cva6_config_pkg::CVA6ConfigDataUserWidth;
+  localparam int unsigned DCACHE_USER_WIDTH = top_cva6_pkg::CVA6ConfigDataUserWidth;
 
   localparam int unsigned MEM_TID_WIDTH = `L15_THREADID_WIDTH;
 `endif
@@ -687,8 +687,6 @@ package ariane_pkg;
     logic        ack;     // response is valid
     logic [63:0] result;  // sign-extended, result
   } amo_resp_t;
-
-  localparam RVFI = cva6_config_pkg::CVA6ConfigRvfiTrace;
 
   // ----------------------
   // Arithmetic Functions

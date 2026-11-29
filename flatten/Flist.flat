@@ -1,7 +1,6 @@
 // The compile order of upstream's core/Flist.cva6, rewritten to the flat tree.
 // Generated on the flat branch by flatten/flatten.py and maintained by hand on
-// this one. Set CVA6_FLAT_DIR to the root of this branch and TARGET_CFG to a
-// folder name under config/.
+// this one. Set CVA6_FLAT_DIR to the root of this branch.
 
 +incdir+${CVA6_FLAT_DIR}/rtl
 
@@ -57,7 +56,7 @@ ${CVA6_FLAT_DIR}/rtl/preprocess_mvp.sv
 ${CVA6_FLAT_DIR}/rtl/cf_math_pkg.sv
 ${CVA6_FLAT_DIR}/rtl/obi_pkg.sv
 ${CVA6_FLAT_DIR}/rtl/config_pkg.sv
-${CVA6_FLAT_DIR}/config/${TARGET_CFG}/rtl_cfg_pkg.sv
+${CVA6_FLAT_DIR}/rtl/top_cva6_pkg.sv
 ${CVA6_FLAT_DIR}/rtl/riscv_pkg.sv
 ${CVA6_FLAT_DIR}/rtl/ariane_pkg.sv
 ${CVA6_FLAT_DIR}/rtl/axi_pkg.sv
@@ -95,8 +94,7 @@ ${CVA6_FLAT_DIR}/rtl/obi_intf.sv
 ${CVA6_FLAT_DIR}/rtl/obi_mux.sv
 ${CVA6_FLAT_DIR}/rtl/obi_sram_shim.sv
 ${CVA6_FLAT_DIR}/rtl/obi_xbar.sv
-${CVA6_FLAT_DIR}/rtl/cva6_example_obi.sv
-${CVA6_FLAT_DIR}/rtl/cva6_example_axi.sv
+${CVA6_FLAT_DIR}/rtl/top_cva6.sv
 ${CVA6_FLAT_DIR}/rtl/cva6_top.sv
 ${CVA6_FLAT_DIR}/rtl/cva6.sv
 ${CVA6_FLAT_DIR}/rtl/cva6_pipeline.sv
@@ -206,7 +204,6 @@ ${CVA6_FLAT_DIR}/rtl/hpdcache_to_l15.sv
 ${CVA6_FLAT_DIR}/rtl/hpdcache_l15_req_arbiter.sv
 ${CVA6_FLAT_DIR}/rtl/hpdcache_l15_resp_demux.sv
 ${CVA6_FLAT_DIR}/rtl/cva6_hpdcache_subsystem_l15_adapter.sv
-${CVA6_FLAT_DIR}/rtl/cva6_example_l15.sv
 ${CVA6_FLAT_DIR}/rtl/cva6_hpdcache_subsystem.sv
 ${CVA6_FLAT_DIR}/rtl/cva6_hpdcache_subsystem_axi_arbiter.sv
 ${CVA6_FLAT_DIR}/rtl/cva6_hpdcache_if_adapter.sv

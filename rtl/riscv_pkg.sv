@@ -18,11 +18,11 @@
 package riscv;
 
   // ----------------------
-  // Import cva6 config from cva6_config_pkg
+  // Import cva6 config from top_cva6_pkg
   // ----------------------
   // FIXME stop using them from CoreV-Verif and HPDCache
   // Then remove them from this package
-  localparam XLEN = cva6_config_pkg::CVA6ConfigXlen;
+  localparam XLEN = top_cva6_pkg::CVA6ConfigXlen;
   localparam PLEN = (XLEN == 32) ? 34 : 56;
 
   // --------------------
