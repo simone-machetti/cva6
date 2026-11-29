@@ -1,6 +1,5 @@
-// The compile order of upstream's core/Flist.cva6, rewritten to the flat tree.
-// Generated on the flat branch by flatten/flatten.py and maintained by hand on
-// this one. Set CVA6_FLAT_DIR to the root of this branch.
+// File list of top_cva6: every source file under rtl/, in the compile order of
+// upstream's core/Flist.cva6. Set CVA6_FLAT_DIR to the root of this branch.
 
 +incdir+${CVA6_FLAT_DIR}/rtl
 
@@ -60,33 +59,19 @@ ${CVA6_FLAT_DIR}/rtl/top_cva6_pkg.sv
 ${CVA6_FLAT_DIR}/rtl/riscv_pkg.sv
 ${CVA6_FLAT_DIR}/rtl/ariane_pkg.sv
 ${CVA6_FLAT_DIR}/rtl/axi_pkg.sv
-${CVA6_FLAT_DIR}/rtl/wt_cache_pkg.sv
 ${CVA6_FLAT_DIR}/rtl/instr_tracer_pkg.sv
 ${CVA6_FLAT_DIR}/rtl/build_config_pkg.sv
 ${CVA6_FLAT_DIR}/rtl/aes_pkg.sv
 ${CVA6_FLAT_DIR}/rtl/triggers_pkg.sv
 ${CVA6_FLAT_DIR}/rtl/cvxif_compressed_if_driver.sv
 ${CVA6_FLAT_DIR}/rtl/cvxif_issue_register_commit_if_driver.sv
-${CVA6_FLAT_DIR}/rtl/cvxif_instr_pkg.sv
 ${CVA6_FLAT_DIR}/rtl/cvxif_fu.sv
-${CVA6_FLAT_DIR}/rtl/cvxif_example_coprocessor.sv
-${CVA6_FLAT_DIR}/rtl/instr_decoder.sv
-${CVA6_FLAT_DIR}/rtl/compressed_instr_decoder.sv
-${CVA6_FLAT_DIR}/rtl/copro_alu.sv
-${CVA6_FLAT_DIR}/rtl/fifo_v3.sv
 ${CVA6_FLAT_DIR}/rtl/lfsr.sv
-${CVA6_FLAT_DIR}/rtl/lfsr_8bit.sv
-${CVA6_FLAT_DIR}/rtl/stream_arbiter.sv
-${CVA6_FLAT_DIR}/rtl/stream_arbiter_flushable.sv
-${CVA6_FLAT_DIR}/rtl/stream_mux.sv
-${CVA6_FLAT_DIR}/rtl/stream_demux.sv
 ${CVA6_FLAT_DIR}/rtl/lzc.sv
 ${CVA6_FLAT_DIR}/rtl/rr_arb_tree.sv
 ${CVA6_FLAT_DIR}/rtl/shift_reg.sv
 ${CVA6_FLAT_DIR}/rtl/popcount.sv
 ${CVA6_FLAT_DIR}/rtl/exp_backoff.sv
-${CVA6_FLAT_DIR}/rtl/counter.sv
-${CVA6_FLAT_DIR}/rtl/delta_counter.sv
 ${CVA6_FLAT_DIR}/rtl/top_cva6.sv
 ${CVA6_FLAT_DIR}/rtl/cva6_top.sv
 ${CVA6_FLAT_DIR}/rtl/cva6.sv
@@ -125,7 +110,6 @@ ${CVA6_FLAT_DIR}/rtl/store_buffer.sv
 ${CVA6_FLAT_DIR}/rtl/amo_buffer.sv
 ${CVA6_FLAT_DIR}/rtl/store_unit.sv
 ${CVA6_FLAT_DIR}/rtl/commit_stage.sv
-${CVA6_FLAT_DIR}/rtl/axi_shim.sv
 ${CVA6_FLAT_DIR}/rtl/cva6_fifo_v3.sv
 ${CVA6_FLAT_DIR}/rtl/btb.sv
 ${CVA6_FLAT_DIR}/rtl/bht.sv
@@ -135,7 +119,6 @@ ${CVA6_FLAT_DIR}/rtl/instr_scan.sv
 ${CVA6_FLAT_DIR}/rtl/instr_queue.sv
 ${CVA6_FLAT_DIR}/rtl/frontend.sv
 ${CVA6_FLAT_DIR}/rtl/cva6_obi_adapter_subsystem.sv
-${CVA6_FLAT_DIR}/rtl/axi_adapter.sv
 ${CVA6_FLAT_DIR}/rtl/hpdcache_pkg.sv
 ${CVA6_FLAT_DIR}/rtl/hpdcache_mem_req_read_arbiter.sv
 ${CVA6_FLAT_DIR}/rtl/hpdcache_mem_req_write_arbiter.sv
@@ -214,10 +197,8 @@ ${CVA6_FLAT_DIR}/rtl/pmp_entry.sv
 ${CVA6_FLAT_DIR}/rtl/pmp_data_if.sv
 ${CVA6_FLAT_DIR}/rtl/instr_tracer.sv
 ${CVA6_FLAT_DIR}/rtl/tc_sram_wrapper.sv
-${CVA6_FLAT_DIR}/rtl/tc_sram_wrapper_cache_techno.sv
 ${CVA6_FLAT_DIR}/rtl/tc_sram.sv
 ${CVA6_FLAT_DIR}/rtl/sram.sv
-${CVA6_FLAT_DIR}/rtl/sram_cache.sv
 ${CVA6_FLAT_DIR}/rtl/cva6_mmu.sv
 ${CVA6_FLAT_DIR}/rtl/cva6_ptw.sv
 ${CVA6_FLAT_DIR}/rtl/cva6_tlb.sv

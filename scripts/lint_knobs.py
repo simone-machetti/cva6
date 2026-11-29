@@ -9,8 +9,8 @@ The knobs of rtl/top_cva6_pkg.sv are XLEN, DUAL_ISSUE, CACHE, FPU and CVXIF:
 32 combinations. Each one is linted with the lint options of the CVA6
 repository, and the script fails if any of them reports an error.
 
-    python3 flatten/lint_knobs.py                 # all 32, from the branch root
-    python3 flatten/lint_knobs.py XLEN=64 FPU=1   # only the combinations that match
+    python3 scripts/lint_knobs.py                 # all 32, from the branch root
+    python3 scripts/lint_knobs.py XLEN=64 FPU=1   # only the combinations that match
 """
 
 import argparse
