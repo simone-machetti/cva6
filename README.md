@@ -1,251 +1,119 @@
-# CVA6 RISC-V CPU [![Build Status](https://github.com/openhwgroup/cva6/actions/workflows/cook-testharness-smoke.yml/badge.svg?branch=master_candidate)](https://github.com/openhwgroup/cva6/actions/workflows/cook-testharness-smoke.yml) [![master_candidate](https://riscv-ci.pages.thales-invia.fr/cva6-dashboard/latest/badge.svg)](https://riscv-ci.pages.thales-invia.fr/cva6-dashboard/latest/) [![Documentation Status](https://readthedocs.com/projects/openhw-group-cva6-user-manual/badge/?version=latest)](https://docs.openhwgroup.org/projects/cva6-user-manual/?badge=latest) [![GitHub release](https://img.shields.io/github/release/openhwgroup/cva6?include_prereleases=&sort=semver&color=blue)](https://github.com/openhwgroup/cva6/releases/)
+# CVA6 core, flat and trimmed
 
-CVA6 is a 6-stage, single-issue, in-order CPU which implements the 64-bit RISC-V instruction set. It fully implements I, M, A and C extensions as specified in Volume I: User-Level ISA V 2.3 as well as the draft privilege extension 1.10. It implements three privilege levels M, S, U to fully support a Unix-like operating system. Furthermore, it is compliant to the draft external debug spec 0.13.
+This repository is a fork of [CVA6](https://github.com/openhwgroup/cva6) reduced to the RTL of the core, in one flat folder. The `main` branch holds upstream's history up to commit `90790e9`, followed by the commits that remove everything outside the core, bring the needed submodules in as plain files, flatten the tree and clean it up. The cleanup does not change the behaviour of the core.
 
-It has a configurable size, separate TLBs, a hardware PTW and branch-prediction (branch target buffer and branch history table). The primary design goal was on reducing critical path length.
+## What is here
 
-<img src="docs/03_cva6_design/_static/ariane_overview.drawio.png"/>
+```
+rtl/                      the design: every source file (.sv, .v) and header, flat
+rtl/top_cva6.sv           the top-level
+rtl/top_cva6_pkg.sv       the configuration and its knobs
+tb/cva6_rvfi.sv           testbench helper: RVFI trace from the probes of the core
+scripts/lint_knobs.py     lints the top-level for every combination of the knobs
+flatten/Flist.flat        file list of top_cva6, in compile order
+licenses/, LICENSE*       the license files of every source
+```
 
-# CVA6 Target Configurations
+The tree comes from the core's own file list, `core/Flist.cva6`, which every upstream target compiles, so it covers every configuration of the core: 32 or 64 bit, single or dual issue, with or without caches, FPU, MMU and PMP.
 
-CVA6 is not one CPU but a family: from a 32-bit microcontroller to a
-superscalar 64-bit core running Linux, every point built from the same RTL
-by its configuration package. The CI builds and verifies 35 of them, each in
-`config/target/<target_name>/`; see [config/README.md](config/README.md).
+Not included: the system around the core (`corev_apu`: debug module, PLIC, CLINT, UART, AXI crossbar, FPGA tops), the verification environment, the OpenPiton integration, and the SRAM blackbox stubs of upstream's synthesis list. They are in upstream's repository and in this one's history.
 
-## Member configurations
+## Changes from upstream
 
-Each of these configurations is maintained by an OpenHW member. CoreMark/MHz
-measured in simulation, with an ideal memory:
+Each item is one commit on `main`, in this order.
 
-| Target | Maintainer | CoreMark/MHz |
-|---|---|---|
-| `cv32a60x` | Thales | 3.25 |
-| `cv32a65x` | Thales | 4.69 |
-| `fpga_linux_cv32a6` | PlanV | 3.03 |
-| `fpga_linux_cv64a6` | PlanV | 2.73 |
-| `cv64a6_openpiton` | OpenPiton | - |
+- **Files outside the core removed**: everything that `core/Flist.cva6` does not reach, including the library files upstream vendors under `vendor/pulp-platform/` but the core does not use.
+- **Submodules replaced with their files**: the three submodules the core needs become plain files, at the commits upstream records. The other submodules are dropped.
 
-### cv32a60x
+| Submodule                        | Commit    | Content                                           |
+| -------------------------------- | --------- | ------------------------------------------------- |
+| `openhwgroup/cv-hpdcache`        | `40d2897` | the caches                                        |
+| `openhwgroup/cvfpu`              | `3eb6afe` | the FPU, with the T-Head divider files it vendors |
+| `pulp-platform/fpu_div_sqrt_mvp` | `86e1f55` | the divider of the FPU (submodule of `cvfpu`)     |
 
-32-bit embedded core maintained by Thales: RV32IMC + B + Zcb, scalar, OBI
-bus, no PMP. Its configuration of the `cv32a60x-v6.0.0` tag reached TRL5,
-verified within the TRISTAN project.
+Upstream applies its own patch to HPDcache before building (`verif/patches/hpdcache-bufferable-attribute.patch`); the core does not compile without it. The HPDcache files here carry that patch.
 
-### cv32a65x
+- **Tree flattened**: every source file moves to `rtl/`, unchanged, so git records the moves as renames and `git log --follow` reaches upstream's history of a file.
+- **Headers flattened**: the headers that were included with a path sit in `rtl/` like every other file, and the include lines name them directly. `rtl/` is the only include directory.
 
-32-bit embedded core maintained by Thales: the ISA of cv32a60x on a
-superscalar pipeline, OBI bus, 8 PMP entries. Its configuration of the
-`cv32a60x-v6.0.0` tag reached TRL5, verified within the TRISTAN project.
+| Upstream                                                               | Here                                         |
+| ---------------------------------------------------------------------- | -------------------------------------------- |
+| `vendor/pulp-platform/obi/include/obi/typedef.svh`                     | `rtl/obi_typedef.svh`                        |
+| `vendor/pulp-platform/obi/include/obi/assign.svh`                      | removed with the unused OBI files, see below |
+| `vendor/pulp-platform/common_cells/include/common_cells/registers.svh` | `rtl/registers.svh`                          |
 
-### fpga_linux_cv32a6
+- **One configuration package**: `rtl/top_cva6_pkg.sv` (package `top_cva6_pkg`) replaces the 36 `config/target/<target>/rtl_cfg_pkg.sv` files. It holds every field of the configuration with the value of the upstream `cv32a60x` target, and five knobs. The three lines of `riscv_pkg.sv` and `ariane_pkg.sv` that named the old package, `cva6_config_pkg`, name the new one, and an unused constant (`ariane_pkg::RVFI`) is removed.
+- **One top-level**: `rtl/top_cva6.sv` (module `top_cva6`) replaces `cva6_example_obi`, `cva6_example_axi` and `cva6_example_l15`.
+- **File, module and package names aligned**: every source file holds exactly one module or package, named after the file, and every package name ends in `_pkg`.
 
-Reference 32-bit configuration maintained by PlanV to boot Linux on the Genesys 2
-FPGA board: RV32IMAC, Sv32 MMU, S and U modes, PMP.
+| Upstream                                              | Here                                                               |
+| ----------------------------------------------------- | ------------------------------------------------------------------ |
+| package `riscv` in `riscv_pkg.sv`                     | package `riscv_pkg`; every `riscv::` reference in the code follows |
+| package `defs_div_sqrt_mvp` in `defs_div_sqrt_mvp.sv` | package `defs_div_sqrt_mvp_pkg` in `defs_div_sqrt_mvp_pkg.sv`      |
+| module `ariane_regfile` in `ariane_regfile_ff.sv`     | same module in `ariane_regfile.sv`                                 |
+| package `l15_pkg` in `dummy_l15_pkg.sv`               | same package in `l15_pkg.sv`                                       |
 
-### fpga_linux_cv64a6
+- **Unused OBI library files removed**: `obi_mux.sv`, `obi_demux.sv`, `obi_xbar.sv`, `obi_err_sbr.sv`, `obi_atop_resolver.sv`, `obi_intf.sv`, `obi_sram_shim.sv` and `obi_assign.svh`. The core uses only `obi_pkg` and `obi_typedef.svh`; the others serve upstream's testbench, and most held two modules per file.
+- **Dead files removed**: 18 files that nothing reachable from `top_cva6` refers to, in any configuration. They are the CV-X-IF example coprocessor (`cvxif_example_coprocessor`, `instr_decoder`, `compressed_instr_decoder`, `copro_alu`, `cvxif_instr_pkg`), leftovers of an older cache (`axi_adapter`, `axi_shim`, `wt_cache_pkg`, `sram_cache`, `tc_sram_wrapper_cache_techno`) and unused library cells (`fifo_v3`, `lfsr_8bit`, `counter`, `delta_counter`, `stream_arbiter`, `stream_arbiter_flushable`, `stream_mux`, `stream_demux`). Every file left in `rtl/` is reachable from `top_cva6`.
+- **Testbench helper moved**: `cva6_rvfi.sv`, which builds the RVFI trace from the probes of the core and is not part of the design, is in `tb/`.
 
-Reference 64-bit configuration maintained by PlanV to boot Linux on the Genesys 2
-FPGA board: RV64GC + B, Sv39 MMU, S and U modes, PMP.
+## Configuration
 
-### cv64a6_openpiton
+The core is configured in `rtl/top_cva6_pkg.sv`. Five knobs are preprocessor defines, given on the tool command line; each has a default.
 
-64-bit core maintained by [OpenPiton](https://github.com/PrincetonUniversity/openpiton)
-for its tile: RV64GC, Sv39 MMU, S and U modes, PMP,
-write-through HPDcache on the OpenPiton L1.5 cache. Only the OpenPiton flow
-simulates it, so it has no CoreMark figure here and the CI does not run it.
+| Knob         | Default | Effect                                                                                  |
+| ------------ | ------- | --------------------------------------------------------------------------------------- |
+| `XLEN`       | 32      | 32 or 64-bit core                                                                       |
+| `DUAL_ISSUE` | 0       | single or dual issue                                                                    |
+| `CACHE`      | 0       | no cache and OBI memory buses, or instruction and data caches (HPDcache) on one AXI bus |
+| `FPU`        | 0       | no FPU, or F at 32 bits and F and D at 64                                               |
+| `CVXIF`      | 0       | CV-X-IF coprocessor interface off or on                                                 |
 
-## Profiles and reference points
+Every other field of the configuration is listed in the package, grouped by topic, with the value of upstream `cv32a60x`: edit it there. To switch a field per run, add a knob for it: one define at the top of the package and one line in the field list.
 
-CoreMark/MHz measured in simulation, with an ideal memory:
+With the defaults the configuration is `cv32a60x` with the CV-X-IF interface off. `CVXIF=1` gives `cv32a60x` itself.
 
-| Target | Core | CoreMark/MHz | Limitations |
-|---|---|---|---|
-| `profile_rvi20u32` | RV32IM, smallest core | 2.79 | |
-| `profile_tinyc32` | RV32IMC + Zcb/Zcmp/Zcmt, smallest with code compression | 2.79 | |
-| `profile_rvm23u32` | RVM23 microcontroller profile | 3.24 | profile still a draft |
-| `profile_perf32_axi` | RV32IMAFC, superscalar, AXI HPDcache | 5.08 | |
-| `profile_perf32_obi` | Same core on OBI, no cache | 5.25 | figure set by a zero-wait memory |
-| `profile_rvi20u64` | RV64IM, smallest RV64 core | 2.22 | |
-| `profile_rva20s64` | RVA20 application profile, Sv39, Linux | 2.41 | |
-| `profile_rva22s64` | RVA22 application profile | 2.91 | lacks Zicboz, Zfhmin, Svpbmt, Svinval |
-| `profile_rva23s64` | RVA23 application profile, hypervisor | 2.96 | lacks V and 12 other extensions |
-| `profile_perf64_axi` | RV64GC + B, superscalar, Sv39, Linux | 4.26 | |
+| Knob setting   | Fields it changes                                                    |
+| -------------- | -------------------------------------------------------------------- |
+| `XLEN=64`      | `XLEN`, `VLEN`, the user-bit widths                                  |
+| `DUAL_ISSUE=1` | `SuperscalarEn`, `NrScoreboardEntries` (4 to 8)                      |
+| `CACHE=1`      | `MemSubsystem`, the cache sizes and associativities, `DcacheIdWidth` |
+| `FPU=1`        | `RVF`, and `RVD` at 64 bits                                          |
+| `CVXIF=1`      | `CvxifEn`                                                            |
 
-## Option crosses
+## Top-level
 
-21 `summit_` targets cross the structural options (XLEN, superscalar, MMU,
-hypervisor, caches, FPU, endianness, triggers...) so each one keeps working
-whatever the others.
+`top_cva6` has no parameters. Its memory port follows `CACHE`: `noc_req_o` and `noc_resp_i` carry the OBI buses of the pipeline without caches (`obi_noc_req_t`, `obi_noc_resp_t`) and one AXI bus with caches (`axi_noc_req_t`, `axi_noc_resp_t`). Both ports are plain vectors, as wide as the type in use, because the type of a port cannot depend on a constant; the other side casts them to the type. The core is instantiated as `gen_obi.cva6_top_i` or `gen_axi.cva6_top_i`.
 
-# Quick Start
+Defining `RVFI_ENABLE` gives `rvfi_probes_o` its fields, for a testbench that traces the core. Without it the port is two unused bits, which keeps more than a thousand ports out of an implementation run.
 
-#### cook.py
+## Using the tree
 
-`cook.py` is a Python-based command runner that provides a unified interface for CVA6 workflows including software compilation, RTL simulation with multiple simulators (VCS, Questa, Verilator, Xcelium), synthesis, FPGA and analysis.
+`flatten/Flist.flat` is a file list for any simulator or synthesis tool. It needs one variable, `CVA6_FLAT_DIR`, the root of the repository.
 
-**Quick Start Example:**
 ```bash
-# Clone the repository
-git clone https://github.com/openhwgroup/cva6.git
-cd cva6
-
-# Python 3.12 or later, in a virtual environment. uv downloads the
-# interpreter, whatever the Python of the system (pip3 install --user uv):
-uv venv -p 3.12 .venv && . .venv/bin/activate
-uv pip install -r flows/requirements.txt
-
-# Initialize submodules
-git submodule update --init --recursive
-
-# Patch the submodules and clone the external test suites (riscv-tests, ...).
-# Required: cook.py stops while a submodule patch of
-# flows/config/dependencies.yml is not applied. Run it again after a pull.
-./cook.py git-dependencies
-
-# Install Spike ISA simulator (requires: gcc, g++, device-tree-compiler, libboost-dev)
-# See verif/regress/install-spike.sh for details
-source verif/regress/install-spike.sh
-
-# Install Verilator for the TestHarness recipes (requires: autoconf, flex, bison, help2man)
-source verif/regress/install-verilator.sh
-
-# Configure your environment (adapt to your setup)
-# Edit flows/config/setenv.sh - Set paths to your CAD tools (VCS, Xcelium, Questa, etc.)
-# Edit flows/config/compiler.yml - Set your RISC-V toolchain paths (GCC or LLVM)
-# Edit flows/config/techno.yml - Set your ASIC library paths (optional, for synthesis)
-source flows/config/setenv.sh
-
-# Optional: Verify your setup
-./cook.py self-check
-# Optional: Enable shell autocompletion for cook.py commands
-./cook.py --install-completion
-# Optional: Get help on available commands
-./cook.py --help
-
-# Compile a test program
-./cook.py hello-world --target cv32a60x --toolchain llvm-22
-
-# Compile RTL and run simulation with VCS
-./cook.py vcs-uvm-comp --target cv32a60x
-./cook.py vcs-uvm-run --target cv32a60x --testname hello-world
-
-# Or with Questa
-./cook.py questa-uvm-comp --target cv32a60x
-./cook.py questa-uvm-run --target cv32a60x --testname hello-world
+export CVA6_FLAT_DIR=$PWD
+verilator --lint-only --no-timing -DXLEN=64 -DDUAL_ISSUE=1 -f flatten/Flist.flat --top-module top_cva6
 ```
 
-Step by step, with the configuration of `$CONFIG_DIR`: [tutorials/getting_started.md](tutorials/getting_started.md).
+## Checking
 
-**For complete documentation**, see [flows/README.md](flows/README.md)
-
-# Tutorials
-
-Task-oriented guides, sorted by use ([index, with a "which tutorial for me" chart](tutorials/README.md)):
-
-* **[Getting started](tutorials/getting_started.md)**: install the repository, the tools and `cook.py` (everybody, first)
-* **[Integrating CVA6 in a SoC](tutorials/integration/integrator.md)**: RTL, file lists, configuration, AXI or OBI
-* **Simulation** ([choose a testbench](tutorials/simulation/README.md)):
-  [UVM testbench](tutorials/simulation/uvm_testbench.md) (VCS, Questa, Xcelium),
-  [TestHarness](tutorials/simulation/testharness.md) (Verilator, VCS, Questa, Xcelium),
-  [random tests with riscv-dv](tutorials/simulation/generated_tests.md),
-  [gate-level simulation](tutorials/simulation/gate_level.md)
-* **Software**: [bare metal](tutorials/software/bare_metal.md),
-  [proxy kernel](tutorials/software/proxy_kernel.md),
-  [Zephyr](tutorials/software/zephyr.md), [Linux](tutorials/software/linux.md)
-* **[Synthesis](tutorials/synthesis/README.md)**: [Yosys](tutorials/synthesis/yosys.md),
-  [Design Compiler](tutorials/synthesis/dc_shell.md)
-* **[FPGA and running an OS](tutorials/fpga/README.md)**
-* **[Checking a change like the CI](tutorials/developer/ci_checks.md)**
-* **[Instruction Tracing](corev_apu/instr_tracing/README.md)**
-
-# Directory Structure:
-
-The directory structure separates the CVA6 RISC-V CPU core from the [CORE-V APU FPGA Emulation Platform](tutorials/fpga/README.md#core-v-apu-on-fpga).
-Files, directories and submodules under `cva6` are for the core _only_ and should not have any dependencies on the APU.
-Files, directories and submodules under `corev_apu` are for the FPGA Emulation platform.
-The CVA6 core can be compiled stand-alone, and obviously the APU is dependent on the core.
-
-The top-level directories of this repo:
-* **common**: Source code used by both the CVA6 Core and the COREV APU, under `local`.
-* **config**: Configurations of the core: one directory per target in `config/target`, see [config/README.md](config/README.md).
-* **core**: Source code for the CVA6 Core only. There should be no sources in this directory used to build anything other than the CVA6 core.
-* **corev_apu**: Source code for the CVA6 APU, exclusive of the CVA6 core. There should be no sources in this directory used to build the CVA6 core.
-* **docs**: Documentation.
-* **flows**: `cook.py` recipes, CI pipeline and dashboard, see [flows/README.md](flows/README.md).
-* **pd**: Example and CI scripts to synthesis CVA6.
-* **perf-model**: Performance model of the core.
-* **tutorials**: Task-oriented tutorials by use, see [tutorials/README.md](tutorials/README.md).
-* **util**: General utility scriptware.
-* **vendor**: Third-party IP maintained outside the repository.
-* **verif**: Verification environment for the CVA6. The verification files shared with other cores are in the [core-v-verif](https://github.com/openhwgroup/core-v-verif) repository on GitHub. core-v-verif is defined as a cva6 submodule.
-
-Not versioned, created by `cook.py`: **build** (outputs of the recipes, one
-directory per target), **artifacts** (pipeline report and dashboard) and
-**tools** (Spike, riscv-pk, Zephyr). The external test suites are cloned in
-`verif/tests` by `cook.py git-dependencies`.
-
-## verif Directories
-
-- **bsp**:     board support package for test-programs compiled/assembled/linked for the CVA6.
-This BSP is used by both `core` testbench and `uvmt_cva6` UVM verification environment.
-- **core-v-verif**: submodule of the verification components shared with other cores.
-- **docs**:    verification plans and specifications.
-- **env**:     UVM environment (`uvme`) and riscv-dv extensions (`corev-dv`).
-- **patches**: patches applied to the submodules by `cook.py git-dependencies`.
-- **regress**: Spike and Verilator installation scripts, patches of the external test suites.
-- **sim**:     riscv-dv submodule, verification plan, coverage exclusion list and trace conversion scripts.
-  The generated tests of a target are listed in `config/target/<target>/verif/generated_test.yaml`.
-- **tb**:      testbench module instancing the core
-- **tests**:   test lists (`*.yaml`, read by `cook.py`) and the sources of the custom and UVM tests
-
-# Planned Improvements
-
-Go to the CVA6 Kanban Board which also loosely tracks planned improvements.
-
-
-# Contributing
-
-We highly appreciate community contributions.
-<br><br>To ease the work of reviewing contributions, please review [CONTRIBUTING](CONTRIBUTING.md).
-
-
-# Issues and Troubleshooting
-
-If you find any problems or issues with CVA6 or the documentation, please check out the [issue tracker](https://github.com/openhwgroup/cva6/issues)
-and create a new issue if your problem is not yet tracked.
-
-
-# Publication
-
-If you use CVA6 in your academic work you can cite us:
-
-<details>
-<summary>CVA6 Publication</summary>
-<p>
+```bash
+python3 scripts/lint_knobs.py --logs /tmp/cva6-lint
 ```
-@article{zaruba2019cost,
-   author={F. {Zaruba} and L. {Benini}},
-   journal={IEEE Transactions on Very Large Scale Integration (VLSI) Systems},
-   title={The Cost of Application-Class Processing: Energy and Performance Analysis of a Linux-Ready 1.7-GHz 64-Bit RISC-V Core in 22-nm FDSOI Technology},
-   year={2019},
-   volume={27},
-   number={11},
-   pages={2629-2640},
-   doi={10.1109/TVLSI.2019.2926114},
-   ISSN={1557-9999},
-   month={Nov},
-}
-```
-</p>
-</details>
-<br/>
 
+`lint_knobs.py` lints `top_cva6` with Verilator for the 32 combinations of the knobs, with the lint options of the CVA6 repository, and fails if any reports an error. Give it `KNOB=VALUE` arguments to restrict the combinations.
 
-# Resources and Ecosystem
+## Taking upstream updates
 
-The CVA6 core is part of a vivid ecosystem. In [this document](RESOURCES.md), we gather pointers to this ecosystem (building blocks, designs, partners...)
+Fetch upstream and merge it into `main`. A change to a file that was only moved follows the rename into `rtl/`. Three cases need a hand:
 
-# Acknowledgements
+- A change to a file removed here shows as a conflict: keep the file removed.
+- A new file of the core arrives at its upstream path: move it to `rtl/` and add it to `flatten/Flist.flat`.
+- A new commit of a submodule: copy the changed files of that submodule into `rtl/`, with upstream's patches for it applied.
 
-Check out the [acknowledgements](ACKNOWLEDGEMENTS.md).
+Then run `scripts/lint_knobs.py`.
+
+## License
+
+The files keep their original licenses: Solderpad Hardware License and Apache-2.0 for the core and the libraries, as stated in each file header and in the license files under `licenses/` and at the root. `scripts/lint_knobs.py` is Apache-2.0. `top_cva6.sv` and `top_cva6_pkg.sv` derive from files of the CVA6 repository and keep their license.
