@@ -155,8 +155,8 @@ module obi_xbar #(
 
 endmodule
 
-`include "obi/typedef.svh"
-`include "obi/assign.svh"
+`include "obi_typedef.svh"
+`include "obi_assign.svh"
 
 module obi_xbar_intf #(
   /// The OBI configuration for the subordinate ports (input ports).

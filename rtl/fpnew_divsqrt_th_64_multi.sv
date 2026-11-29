@@ -15,7 +15,7 @@
 //          Roman Marquart <maroman@student.ethz.ch>
 
 
-`include "common_cells/registers.svh"
+`include "registers.svh"
 
 module fpnew_divsqrt_th_64_multi #(
   parameter fpnew_pkg::fmt_logic_t   FpFmtConfig  = '1,
