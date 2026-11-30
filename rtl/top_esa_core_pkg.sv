@@ -3,17 +3,23 @@
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.0
 //
 // Description:
-//   Configuration of the CVA6 core. One package replaces the per-target
-//   configuration packages of the CVA6 repository (Thales), from whose cv32a60x
-//   target the values are taken: every field of the configuration is set here,
-//   and holds the cv32a60x value unless one of the knobs below drives it. The
-//   one other difference from cv32a60x is the CV-X-IF interface, off by
-//   default. The fields are described where they are declared, in
-//   config_pkg.sv; here they are grouped by topic: basics, technology,
-//   pipeline, branch prediction, instruction-set extensions, CV-X-IF, privilege
-//   and system, fixed addresses, debug and triggers, PMP, memory regions,
-//   memory subsystem and caches, bus, MMU, lockstep. To switch another field
-//   per run, add a knob for it.
+//   Configuration of top_esa_core, the pipeline of the CVA6 core. Every field
+//   of the configuration is set here. The values start from the cv32a60x
+//   target of the CVA6 repository (Thales) and are changed for an embedded,
+//   bare-metal core that always has caches next to it: instruction and data
+//   caches (HPDcache) on one AXI bus, atomics, the cycle and instruction
+//   counters and debug support on, the CV-X-IF interface off by default.
+//   The fields are described where they are declared, in config_pkg.sv; here
+//   they are grouped by topic: basics, technology, pipeline, branch
+//   prediction, instruction-set extensions, CV-X-IF, privilege and system,
+//   fixed addresses, debug and triggers, PMP, memory regions, memory subsystem
+//   and caches, bus, MMU, lockstep. To switch another field per run, add a
+//   knob for it.
+//
+//   The memory regions follow the memory map of the system the core sits in:
+//   RAM at 0x8000_0000 (cacheable, executable), boot ROM at 0x0001_0000 and
+//   debug memory at 0x0000_0000 (executable), and the CLINT, PLIC and UART
+//   ranges, which are never accessed speculatively.
 //
 //   The knobs are preprocessor defines, set on the tool command line
 //   (-DXLEN=64). The packages of the core read CVA6ConfigXlen and
@@ -22,8 +28,6 @@
 // Parameters:
 //   XLEN       - width of the core: 32 (default) or 64
 //   DUAL_ISSUE - 0 (default) single issue, 1 dual issue
-//   CACHE      - 0 (default) no cache and OBI memory buses, 1 instruction and
-//                data caches (HPDcache) on one AXI bus
 //   FPU        - 0 (default) no FPU, 1 F at 32 bits and F and D at 64 bits
 //   CVXIF      - 0 (default) CV-X-IF coprocessor interface off, 1 on
 // -----------------------------------------------------------------------------
@@ -36,10 +40,6 @@
 `define DUAL_ISSUE 0
 `endif
 
-`ifndef CACHE
-`define CACHE 0
-`endif
-
 `ifndef FPU
 `define FPU 0
 `endif
@@ -48,7 +48,7 @@
 `define CVXIF 0
 `endif
 
-package top_cva6_pkg;
+package top_esa_core_pkg;
 
     localparam CVA6ConfigXlen          = `XLEN;
     localparam CVA6ConfigDataUserWidth = `XLEN;
@@ -80,7 +80,7 @@ package top_cva6_pkg;
         BTBEntries:               unsigned'(0),
         RASDepth:                 unsigned'(2),
 
-        RVA:                      bit'(0),
+        RVA:                      bit'(1),
         RVB:                      bit'(1),
         RVC:                      bit'(1),
         RVZCB:                    bit'(1),
@@ -88,7 +88,7 @@ package top_cva6_pkg;
         RVZCMT:                   bit'(0),
         RVZiCond:                 bit'(0),
         RVZiCbom:                 bit'(0),
-        RVZicntr:                 bit'(0),
+        RVZicntr:                 bit'(1),
         RVZifencei:               bit'(1),
         RVZihpm:                  bit'(0),
         ZKN:                      bit'(0),
@@ -117,7 +117,7 @@ package top_cva6_pkg;
         ExceptionAddress:         64'h808,
         DmBaseAddress:            64'h0,
 
-        DebugEn:                  bit'(0),
+        DebugEn:                  bit'(1),
         Sdtrig:                   bit'(0),
         SdtrigMcontrol6:          bit'(0),
         SdtrigMcontrol6ExecAddr:  bit'(0),
@@ -140,28 +140,28 @@ package top_cva6_pkg;
         PMPEntryReadOnly:         64'd0,
         PMPNapotEn:               bit'(0),
 
-        NrNonIdempotentRules:     unsigned'(0),
-        NonIdempotentAddrBase:    1024'({64'b0, 64'b0}),
-        NonIdempotentLength:      1024'({64'b0, 64'b0}),
-        NrExecuteRegionRules:     unsigned'(0),
-        ExecuteRegionAddrBase:    1024'({64'h8000_0000, 64'h1_0000, 64'h0}),
-        ExecuteRegionLength:      1024'({64'h40000000, 64'h10000, 64'h1000}),
+        NrNonIdempotentRules:     unsigned'(3),
+        NonIdempotentAddrBase:    1024'({64'h1000_0000, 64'h0C00_0000, 64'h0200_0000}),
+        NonIdempotentLength:      1024'({64'h0000_1000, 64'h0400_0000, 64'h000C_0000}),
+        NrExecuteRegionRules:     unsigned'(3),
+        ExecuteRegionAddrBase:    1024'({64'h8000_0000, 64'h0001_0000, 64'h0000_0000}),
+        ExecuteRegionLength:      1024'({64'h0100_0000, 64'h0000_1000, 64'h0000_1000}),
         NrCachedRegionRules:      unsigned'(1),
         CachedRegionAddrBase:     1024'({64'h8000_0000}),
-        CachedRegionLength:       1024'({64'h40000000}),
+        CachedRegionLength:       1024'({64'h0100_0000}),
         NrBufferableRegionRules:  unsigned'(0),
         BufferableRegionAddrBase: 1024'({64'b0}),
         BufferableRegionLength:   1024'({64'b0}),
 
-        MemSubsystem:             `CACHE ? config_pkg::MEM_HPDCACHE_AXI : config_pkg::MEM_OBI,
+        MemSubsystem:             config_pkg::MEM_HPDCACHE_AXI,
         CacheWritePolicy:         config_pkg::CACHE_WT,
-        IcacheByteSize:           unsigned'(`CACHE ? 16384 : 2048),
-        IcacheSetAssoc:           unsigned'(`CACHE ? 4 : 2),
+        IcacheByteSize:           unsigned'(16384),
+        IcacheSetAssoc:           unsigned'(4),
         IcacheLineWidth:          unsigned'(128),
-        DcacheByteSize:           unsigned'(`CACHE ? 8192 : 2048),
-        DcacheSetAssoc:           unsigned'(`CACHE ? 4 : 2),
+        DcacheByteSize:           unsigned'(8192),
+        DcacheSetAssoc:           unsigned'(4),
         DcacheLineWidth:          unsigned'(128),
-        DcacheIdWidth:            int'(`CACHE ? 3 : 1),
+        DcacheIdWidth:            int'(3),
         DcacheFlushOnFence:       bit'(0),
         DcacheFlushOnFenceI:      bit'(0),
         DcacheInvalidateOnFlush:  bit'(0),
