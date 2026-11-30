@@ -10,7 +10,6 @@ rtl/top_esa_core.sv            the top-level
 rtl/top_esa_core_pkg.sv        the configuration and its knobs
 rtl/top_esa_core_types_pkg.sv  the built configuration and the types of the ports
 rtl/Flist.flat                 file list of top_esa_core, in compile order
-tb/cva6_rvfi.sv                testbench helper: RVFI trace from the probes of the pipeline
 ```
 
 ## What is and is not here
@@ -19,14 +18,14 @@ tb/cva6_rvfi.sv                testbench helper: RVFI trace from the probes of t
 
 Everything else comes from its own repository and is not copied here:
 
-| Part                             | Repository                         | Needed by the pipeline  |
-| -------------------------------- | ---------------------------------- | ----------------------- |
-| Library cells                    | `pulp-platform/common_cells`       | always                  |
-| OBI package                      | `pulp-platform/obi`                | always                  |
-| Memory cells                     | `pulp-platform/tech_cells_generic` | with the MMU            |
-| FPU                              | `openhwgroup/cvfpu`                | with `FPU=1`            |
-| Caches                           | `openhwgroup/cv-hpdcache`          | no, they sit next to it |
-| Cache glue, system, verification | `openhwgroup/cva6`                 | no                      |
+| Part                                          | Repository                         | Needed by the pipeline  |
+| --------------------------------------------- | ---------------------------------- | ----------------------- |
+| Library cells                                 | `pulp-platform/common_cells`       | always                  |
+| OBI package                                   | `pulp-platform/obi`                | always                  |
+| Memory cells                                  | `pulp-platform/tech_cells_generic` | with the MMU            |
+| FPU                                           | `openhwgroup/cvfpu`                | with `FPU=1`            |
+| Caches                                        | `openhwgroup/cv-hpdcache`          | no, they sit next to it |
+| Cache glue, RVFI helper, system, verification | `openhwgroup/cva6`                 | no                      |
 
 The repository therefore does not compile alone: the libraries must be on the tool's search path. The revisions upstream CVA6 uses at `90790e9` are the reference.
 
@@ -37,7 +36,7 @@ The repository therefore does not compile alone: the libraries must be on the to
 - six request and response buses: `ypb_fetch`, `ypb_load`, `ypb_store`, `ypb_amo`, `ypb_mmu_ptw` and `ypb_zcmt`;
 - the cache control and status signals, `icache_*` and `dcache_*`.
 
-The port types are in `top_esa_core_types_pkg`. Defining `RVFI_ENABLE` gives `rvfi_probes_o` its fields, for a testbench that traces the core.
+The port types are in `top_esa_core_types_pkg`. Defining `RVFI_ENABLE` gives `rvfi_probes_o` its fields, for a testbench that traces the core. The module that builds the RVFI trace from those probes, `cva6_rvfi`, is a testbench helper and stays in upstream's repository.
 
 ## Configuration
 
